@@ -11,4 +11,36 @@ class TentativeModel {
     public function __construct() {
         $this->db = Flight::db;
     }
+
+    public function getById(string $login): ?array {
+        try {
+          $stm = $this->db->prepare(
+            'SELECT id, compteur_echec, temps_blocker, modifier_a FROM tentative WHERE id = :id'
+          );  
+          $stm->execute([':id' => $login]);
+          $ligne = $stm->fetch(PDO::FETCH_ASSOC);
+          if(!$ligne) {
+            return null;
+          }
+          return [
+            'id' => (string) $ligne['id'],
+            'compteur_echec' => (int) $ligne['compteur_echec'],
+            'temps_blocker' => (int) $ligne['temps_blocker'],
+            'modifier_a' => (int) $ligne['modifier_a']
+          ];
+        } catch (\PDOException $e) {
+            throw new \Exception("Erreur lors de la recuperation de la tentative ". $e->getMessage());
+        }
+    }
+
+    public function reste(string $lopin): void {
+        try {
+            $stm = $this->db->prepare(
+                'DELETE FROM tentative WHERE id = :id'
+            );
+            $stm->execute([':id' => $login]);
+        } catch (\PDOException $e) {
+            throw new \Exception("Erreur lors de la suppression de la ligne". $e->getMessage());
+        }
+    }
 }
