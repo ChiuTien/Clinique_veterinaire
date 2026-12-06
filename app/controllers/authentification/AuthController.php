@@ -32,6 +32,7 @@ class AuthController {
         Flight::response()->status(200);
         Flight::response()->write($message);
         Flight::response()->end();
+
     }
 
     public function loginController($log, $mdp): void {
