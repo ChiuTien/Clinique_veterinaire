@@ -33,7 +33,7 @@ class TentativeModel {
         }
     }
 
-    public function reste(string $lopin): void {
+    public function reset(string $lopin): void {
         try {
             $stm = $this->db->prepare(
                 'DELETE FROM tentative WHERE id = :id'
@@ -57,7 +57,10 @@ class TentativeModel {
                     :compteur_echec,
                     :temps_blocker,
                     :modifier_a
-                )
+                ) ON CONFLICT(tentative_id) DO UPDATE SET
+                 compteur_echec = excluded.compteur_echec,
+                 temps_blocker = excluded.temps_blocker,
+                 modifier_a = excluded.modifier_a 
             ");
 
             $stmt->execute([
