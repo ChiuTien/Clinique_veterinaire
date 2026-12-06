@@ -1,6 +1,6 @@
 <?php
     namespace app\models\authentification;
-    
+
     use Flight;
     use PDO;
 
@@ -8,7 +8,7 @@
         private $db;
 
         public function __construct($db) {
-            $this->db = $db;
+            $this->db = Flight::db;
         }
         
         public function getAll() {

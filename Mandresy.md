@@ -71,10 +71,10 @@ difficile mais il faut mettre un delai, c'est a dire que si l'utilisateur ne fai
 1. AuthService.php (Comme tout a l'heure je le creer en avance dans services/authentification/AuthService.php)
    1. hasherMotDePasse() [Vanella] (Cette methode dois simplement hasher le mdp et retourner  ce hash)
    2. verifierMotDePasse() [Mandresy] (Ici on ne peux pas dehasher un mdp, on compare la version hasher avec une autre non hasher, elle doit juste retourner true ou false)
-   3. inscrire() [Vanella] (Tu dois d'abord hasher le mdp avant de l'inserer en base n'oublie pas et verifie l'email, lis jusqu'en bas et tu comprendra)
+   3. inscrire() [Vanella] (Tu dois d'abord hasher le mdp avant de l'inserer en base n'oublie pas et verifie le login, lis jusqu'en bas et tu comprendra)
    4. connecter() [Mandresy]
 2. Utilisateur.php
-   1. getByEmail() [Vanella] (Je vais modifier la table pour que l'addresse email soit unique a chaque utilisateur et tu vas devoir verifier si l'email existe deja avant de l'inscrire)
+   1. getByLogin() [Vanella] (Je vais modifier la table pour que le login soit unique a chaque utilisateur et tu vas devoir verifier si le login existe deja avant de l'inscrire)
 
 ### NB:
 
