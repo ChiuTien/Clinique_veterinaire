@@ -6,7 +6,7 @@ create table if not exists utilisateur (
 );
 
 create table if not exists tentative (
-    tentative_id         INTEGER PRIMARY KEY,
+    tentative_id         TEXT PRIMARY KEY,
     compteur_echec       INTEGER NOT NULL DEFAULT 0,
     temps_blocker        INTEGER NOT NULL DEFAULT 0,
     modifier_a           INTEGER NOT NULL DEFAULT 0
