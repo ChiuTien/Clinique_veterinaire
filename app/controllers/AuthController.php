@@ -3,5 +3,5 @@
 namespace app\controllers;
 
 class AuthController {
-
+    
 }

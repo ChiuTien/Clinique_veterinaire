@@ -48,8 +48,8 @@ qu'on hash les mots de passes.
 
 1. Utilisateur.php [Vanella] (inspire toi de la table)
 2. AuthController.php [Mandresy] (dans app/controllers)
-   1. loginController [Vanella]
-   2. inscriptionController [Mandresy]
+   1. loginController() [Vanella] (C'est une methode ein, a toi d'ajouter les attributs) 
+   2. inscriptionController() [Mandresy]
 
 C'est la premiere partie du metier, des methodes qui vont controller les valeurs envoyer par  
 les clients, n'hesite pas a mettre beaucoup de condition, il faut que les valeurs soient bien  
