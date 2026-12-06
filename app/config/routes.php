@@ -32,7 +32,7 @@ $router->group('', function(Router $router) use ($app) {
 			$controller = new AuthController();
 			$controller->inscriptionController($log,$mdp,$mail);
 			$app->redirect('/');
-		} catch(InvalidArgumentException $e) {
+		} catch(Exception $e) {
 			Flight::response()->status($e->getCode() ?: 400);
         	$app->render('authentification/inscription', [
             	'erreur' => $e->getMessage(),
@@ -49,7 +49,7 @@ $router->group('', function(Router $router) use ($app) {
 			$controller = new AuthController();
 			$controller->loginController($login,$password);
 			$app->redirect('/dashboard');
-		} catch(InvalidArgumentException $e) {
+		} catch(Exception $e) {
 			Flight::response()->status($e->getCode() ?: 400);
         	$app->render('authentification/login', [
             	'erreur' => $e->getMessage(),

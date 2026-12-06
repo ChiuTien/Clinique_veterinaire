@@ -40,7 +40,11 @@ class AuthService {
         || trim($login) === "" || trim($mdp) === "" || trim($email) === ""){
             throw new InvalidArgumentException("Erreur lors de l'inscription",400);
         }
-        $this->utilisateur->create($login,$this->hasherMotDePasse($mdp),$email);
-        return "Inscription réussie";
+        try {
+            $this->utilisateur->create($login,$this->hasherMotDePasse($mdp),$email);
+            return "Inscription réussie";   
+        } catch (\Exception $e) {
+            throw $e;
+        }
     }
 }
