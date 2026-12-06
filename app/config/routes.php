@@ -41,5 +41,22 @@ $router->group('', function(Router $router) use ($app) {
         	]);
 		}
 	});
+	$router->post('/login' , function() use ($app){
+		$login = Flight::request()->data['username'] ?? '';
+		$password = Flight::request()->data['password'] ?? '';
+
+		try{
+			$controller = new AuthController();
+			$controller->loginController($login,$password);
+			$app->redirect('/dashboard');
+		} catch(InvalidArgumentException $e) {
+			Flight::response()->status($e->getCode() ?: 400);
+        	$app->render('authentification/login', [
+            	'erreur' => $e->getMessage(),
+            	'username'    => $login,
+            	'password'   => $password,
+        	]);
+		}
+	});
 
 }, [ SecurityHeadersMiddleware::class ]);
