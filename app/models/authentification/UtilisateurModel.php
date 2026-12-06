@@ -66,7 +66,7 @@
                 $utilisateurCorrespondant = null ; 
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if($row) {
-                    return $utilisateurCorrespondant = [
+                    $utilisateurCorrespondant = [
                         'id' => $row['utilisateur_id'],
                         'login' => $row['utilisateur_log'],
                         'password' => $row['utilisateur_mdp'],
