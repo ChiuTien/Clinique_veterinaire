@@ -47,7 +47,7 @@ On a deja la table qu'il nous faut. Mais pour respecter le truc que Mr nous dema
 qu'on hash les mots de passes.
 
 1. Utilisateur.php [Vanella] (inspire toi de la table)
-2. AuthController.php [Mandresy]
+2. AuthController.php [Mandresy] (dans app/controllers)
    1. loginController [Vanella]
    2. inscriptionController [Mandresy]
 
