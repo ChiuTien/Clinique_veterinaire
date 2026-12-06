@@ -4,7 +4,7 @@
     use Flight;
     use PDO;
 
-    class Utilisateur {
+    class UtilisateurModel {
         private $db;
 
         public function __construct($db) {
