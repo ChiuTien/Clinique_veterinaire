@@ -5,6 +5,8 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
+use app\controllers\AuthController;
+
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -13,12 +15,31 @@ use flight\net\Router;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
 
-	$router->get('/inscription',function() use ($app) {
-		$app->render('authentification/inscription');
-	});
-
 	$router->get('/', function() use ($app) {
 		$app->render('authentification/login');
 	});
+
+	$router->get('/inscription',function() use ($app) {
+		$app->render('authentification/inscription');
+	});
 	
+	$router->post('/inscription',function() use ($app) {
+		$log = Flight::request()->data['log'] ?? '';
+		$mdp = Flight::request()->data['mdp'] ?? '';
+		$mail = Flight::request()->data['mail'] ?? '';
+
+		try {
+			$controller = new AuthController();
+			$controller->inscriptionController($log,$mdp,$mail);
+			$app->redirect('/');
+		} catch(InvalidArgumentException $e) {
+			Flight::response()->status($e->getCode() ?: 400);
+        	$app->render('authentification/inscription', [
+            	'erreur' => $e->getMessage(),
+            	'log'    => $log,
+            	'mail'   => $mail,
+        	]);
+		}
+	});
+
 }, [ SecurityHeadersMiddleware::class ]);
