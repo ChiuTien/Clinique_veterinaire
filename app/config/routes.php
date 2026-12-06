@@ -20,7 +20,21 @@ $router->group('', function(Router $router) use ($app) {
 	});
 
 	$router->get('/accueil', function() use ($app) {
+		$controller = new AuthController();
+		$utilisateur = $controller->utilisateurConnecte();
+
+		if ($utilisateur === null) {
+			$app->redirect('/');
+			return;
+		}
+
 		$app->render('accueil');
+	});
+
+	$router->post('/logout', function() use ($app) {
+		$controller = new AuthController();
+		$controller->deconnexionController();
+		$app->redirect('/');
 	});
 
 	$router->get('/inscription',function() use ($app) {
@@ -58,7 +72,6 @@ $router->group('', function(Router $router) use ($app) {
         	$app->render('authentification/login', [
             	'erreur' => $e->getMessage(),
             	'username'    => $login,
-            	'password'   => $password,
         	]);
 		}
 	});
