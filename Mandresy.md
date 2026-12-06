@@ -80,3 +80,33 @@ difficile mais il faut mettre un delai, c'est a dire que si l'utilisateur ne fai
 
 J'ai deplacer AuthController.php dans controllers/authentification/
 J'aime bien comment tu as fait le crud mais si possible est ce que tu pourrais les mettres dans des try catch et faire monter une exception au cas ou stp. Merci BISOUS !!
+
+### Metier 3
+
+Tres bien, ca va se compliquer mais je prefere depenser du temps pour apprendre et avancer  
+suremment que de tous skiper au plus vite, maintenant il ne nous restes plus que la gestion  
+de session et la liaison de tous ce qu'on a deja fait jusqu'a maintenant/
+
+1. AuthController.php
+   1. inscriptionController() [Vanella] (La methode est deja la, mais tu vas devoir appeler inscrire et tu vas aussi devoir appeler utilisateur->create pour inserer dans la base)
+2. table.sql (dans app/database/table) [Vanella]
+   1. Il faudra que tu ajoutes une table tentative [Vanella]
+      1. id text (clee primaire)
+      2. compteur_echec integer non null default 0
+      3. temps_blocker integer non null default 0
+      4. modifier_a integer non null default 0
+3. tentativeModel.php (dans models/authetification)[Mandresy]
+   1. getById() [Mandresy]
+   2. save() [Vanella]
+   3. reset() [Mandresy]
+
+Bon, je vais t'expliquer, avant de lier la connexion avec la page il faut gerer deux choses:  
+la session de l'utilisateur qui vient de se connecter, et les tentatives de connexion d'une  
+personne. Ici on se concentre le le comptage de la tentative des personnes.  
+
+La table tentative prend comme id le login de l'utilisateur, le compteur echec nous permet de  
+savoir combien de fois il a echouer, temps_blocker nous dis combien de temps il a ete blocker  
+parcequ'on va figer un temps de blocage apres et modifier_a nous dis juste quand est ce que  
+cette ligne a ete modifier.
+
+On a besoin que de trois methodes pour l'instant , noublie pas les try catch. Apres on se concentrera sur la session et le temps de session et on pourra enfin lier le tout

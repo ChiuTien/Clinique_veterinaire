@@ -20,11 +20,13 @@ class AuthService {
     public function connecter(string $login, string $mdp) : Array {
         $user = $this->utilisateur->getByLogin($login);
 
-        if($user === null || $this->verifierMotDePasse($mdp, $user['utilisateur_mdp'])) {
+        if($user === null || !$this->verifierMotDePasse($mdp, $user['utilisateur_mdp'])) {
             throw new InvalidArgumentException("Login ou mots de passe incorrect",401);
         }
 
         unset($user['utilisateur_mdp']);
+
+        echo "Connexion reussi";
 
         return $user;
     }
