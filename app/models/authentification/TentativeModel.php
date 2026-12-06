@@ -43,4 +43,34 @@ class TentativeModel {
             throw new \Exception("Erreur lors de la suppression de la ligne". $e->getMessage());
         }
     }
+    public function save($id, $compteur_echec, $temps_blocker, $modifier_a): void {
+        try {
+            $stmt = $this->db->prepare("
+                INSERT INTO tentative (
+                    tentative_id,
+                    compteur_echec,
+                    temps_blocker,
+                    modifier_a
+                )
+                VALUES (
+                    :id,
+                    :compteur_echec,
+                    :temps_blocker,
+                    :modifier_a
+                )
+            ");
+
+            $stmt->execute([
+                ':id' => $id,
+                ':compteur_echec' => $compteur_echec,
+                ':temps_blocker' => $temps_blocker,
+                ':modifier_a' => $modifier_a
+            ]);
+
+        } catch (\PDOException $e) {
+            throw new \Exception(
+                "Erreur lors de l'enregistrement des tentatives : " . $e->getMessage()
+            );
+        }
+    }
 }

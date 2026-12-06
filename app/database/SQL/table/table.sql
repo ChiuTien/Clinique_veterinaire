@@ -4,3 +4,10 @@ create table if not exists utilisateur (
     utilisateur_mdp     TEXT,
     utilisateur_email   TEXT
 );
+
+create table if not exists tentative (
+    tentative_id         TEXT PRIMARY KEY,
+    compteur_echec       INTEGER NOT NULL DEFAULT 0,
+    temps_blocker        INTEGER NOT NULL DEFAULT 0,
+    modifier_a           INTEGER NOT NULL DEFAULT 0
+);
