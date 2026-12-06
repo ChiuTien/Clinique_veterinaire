@@ -36,7 +36,7 @@
         public function getById($id) {
             try{
                 $stmt = $this->db->prepare("SELECT * FROM utilisateur WHERE utilisateur_id = :id");
-                $stmt->bindParam(':id', $id);
+                $stmt->bindValue(':id', $id);
                 $stmt->execute();
                 
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -60,7 +60,7 @@
         public function getByLogin($login){
             try{
                 $stmt = $this->db->prepare("SELECT * FROM utilisateur WHERE utilisateur_log = :login");
-                $stmt->bindParam(':login', $login);
+                $stmt->bindValue(':login', $login);
                 $stmt->execute();
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if($row) {
@@ -81,9 +81,9 @@
         public function create($login, $password, $email) {
             try {
                 $stmt = $this->db->prepare("INSERT INTO utilisateur (utilisateur_log, utilisateur_mdp, utilisateur_email) VALUES (:login, :password, :email)");
-                $stmt->bindParam(':login', $login);
-                $stmt->bindParam(':password', $password);
-                $stmt->bindParam(':email', $email);
+                $stmt->bindValue(':login', $login);
+                $stmt->bindValue(':password', $password);
+                $stmt->bindValue(':email', $email);
                 return $stmt->execute();
             } catch(\PDOException $e) {
                 // Handle the exception, e.g., log the error or throw a custom exception

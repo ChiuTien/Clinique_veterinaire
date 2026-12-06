@@ -31,7 +31,7 @@ $router->group('', function(Router $router) use ($app) {
 		try {
 			$controller = new AuthController();
 			$controller->inscriptionController($log,$mdp,$mail);
-			// $app->redirect('/');
+			$app->redirect('/');
 		} catch(InvalidArgumentException $e) {
 			Flight::response()->status($e->getCode() ?: 400);
         	$app->render('authentification/inscription', [
