@@ -4,7 +4,7 @@
     use Flight;
     use PDO;
 
-    class UserModel {
+    class UtilisateurModel {
         private $db;
 
         public function __construct($db) {
@@ -39,17 +39,16 @@
                 $stmt->bindParam(':id', $id);
                 $stmt->execute();
                 
-                $utilisateur = [];
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if($row) {
-                    return $utilisateur = [
+                    return [
                         'id' => $row['utilisateur_id'],
                         'login' => $row['utilisateur_log'],
                         'password' => $row['utilisateur_mdp'],
                         'email' => $row['utilisateur_email']
                     ];
                 }
-                return $utilisateur;
+                return null;
             }
             catch(\PDOException $e) {
                 // Handle the exception, e.g., log the error or throw a custom exception
@@ -63,17 +62,16 @@
                 $stmt = $this->db->prepare("SELECT * FROM utilisateur WHERE utilisateur_log = :login");
                 $stmt->bindParam(':login', $login);
                 $stmt->execute();
-                $utilisateurCorrespondant = null ; 
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if($row) {
-                    return $utilisateurCorrespondant = [
+                    return [
                         'id' => $row['utilisateur_id'],
                         'login' => $row['utilisateur_log'],
                         'password' => $row['utilisateur_mdp'],
                         'email' => $row['utilisateur_email']
                     ];
                 }
-                return $utilisateurCorrespondant;
+                return null;
             } catch(\PDOException $e) {
                 // Handle the exception, e.g., log the error or throw a custom exception
                 throw new \Exception("Erreur lors de la récupération de l'utilisateur par login: " . $e->getMessage());

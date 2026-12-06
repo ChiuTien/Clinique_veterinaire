@@ -35,6 +35,4 @@ class AuthController {
             throw new InvalidArgumentException("Mot de passe invalide",400);
         }
     }
-
-
 }
