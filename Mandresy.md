@@ -33,3 +33,24 @@ Les tables sont dans app/database/SQL/table/table.sql.
 
 Finissons d'abord ces pages, ensuite on verra la suite, n'oubli pas de creer une branche avant de faire des changements, de commit, et si possible au mieux, fait des pull request mais ne   
 les merges pas encore BISOUS !!!
+
+### Mise au point
+
+Bon, j'ai ameliorer quelque truc pour que le site soit plus coherent(j'ai arranger ce qu'on  
+a fait pour que ca colle quoi). Ne m'en veux pas j'ai un peu ameliorer ta page et rajouter  
+des liens, c'est deja tres bien, maintenant on pouvoir s'attaquer au metier.  
+Et aussi j'ai alleger Route.php, lis le et tu comprendras
+
+### Metier
+
+On a deja la table qu'il nous faut. Mais pour respecter le truc que Mr nous demande il faut  
+qu'on hash les mots de passes.
+
+1. Utilisateur.php [Vanella] (inspire toi de la table)
+2. AuthController.php [Mandresy]
+   1. loginController [Vanella]
+   2. inscriptionController [Mandresy]
+
+C'est la premiere partie du metier, des methodes qui vont controller les valeurs envoyer par  
+les clients, n'hesite pas a mettre beaucoup de condition, il faut que les valeurs soient bien  
+controller depuis le serveur

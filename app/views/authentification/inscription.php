@@ -26,5 +26,6 @@
             </p>
         </fieldset>
     </form>
+    <a href="/">Retour</a>
 </body>
 </html>
