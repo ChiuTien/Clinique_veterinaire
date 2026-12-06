@@ -26,12 +26,14 @@ class AuthController {
             throw new InvalidArgumentException("Adresse email invalide",400);
         }
 
+        echo $log;
+
         $this->authService->inscrire($log,$mdp,$email);
 
         $message = "Inscription réussie";
         Flight::response()->status(200);
         Flight::response()->write($message);
-        Flight::response()->end();
+        Flight::response()->send();
 
     }
 

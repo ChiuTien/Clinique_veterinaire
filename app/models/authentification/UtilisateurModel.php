@@ -7,8 +7,8 @@
     class UtilisateurModel {
         private $db;
 
-        public function __construct($db) {
-            $this->db = Flight::db;
+        public function __construct($db=null) {
+            $this->db = Flight::db();
         }
         
         public function getAll() {

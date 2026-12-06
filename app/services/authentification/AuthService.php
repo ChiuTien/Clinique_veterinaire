@@ -2,15 +2,15 @@
 
 namespace app\services\authentification;
 
-use app\models\Utilisateur;
+use app\models\authentification\UtilisateurModel;
 
 use InvalidArgumentException;
 
 class AuthService {
-    private Utilisateur $utilisateur;
+    private UtilisateurModel $utilisateur;
 
     public function __construct() {
-        $this->utilisateur = new Utilisateur();
+        $this->utilisateur = new UtilisateurModel();
     }
 
     public function verifierMotDePasse(string $mdp, string $hash): bool {
@@ -35,11 +35,12 @@ class AuthService {
         return password_hash($mdp , PASSWORD_DEFAULT);
     }
 
-    public function inscrire(string $login , string $mdp , string $email):string{
-        $this->utilisateur->create($login,hasherMotDePasse($mdp),$email);
-        if($login == null || $mdp == null || $email == null){
+    public function inscrire(string $login , string $mdp , string $email):string {
+        if($login == null || $mdp == null || $email == null
+        || trim($login) === "" || trim($mdp) === "" || trim($email) === ""){
             throw new InvalidArgumentException("Erreur lors de l'inscription",400);
         }
+        $this->utilisateur->create($login,$this->hasherMotDePasse($mdp),$email);
         return "Inscription réussie";
     }
 }
