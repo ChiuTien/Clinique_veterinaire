@@ -9,13 +9,13 @@ class TentativeModel {
     private $db;
 
     public function __construct() {
-        $this->db = Flight::db;
+        $this->db = Flight::db();
     }
 
     public function getById(string $login): ?array {
         try {
           $stm = $this->db->prepare(
-            'SELECT id, compteur_echec, temps_blocker, modifier_a FROM tentative WHERE id = :id'
+            'SELECT id, compteur_echec, temps_blocker, modifier_a FROM tentative WHERE tentative_id = :id'
           );  
           $stm->execute([':id' => $login]);
           $ligne = $stm->fetch(PDO::FETCH_ASSOC);
@@ -36,7 +36,7 @@ class TentativeModel {
     public function reset(string $lopin): void {
         try {
             $stm = $this->db->prepare(
-                'DELETE FROM tentative WHERE id = :id'
+                'DELETE FROM tentative WHERE tentative_id = :id'
             );
             $stm->execute([':id' => $login]);
         } catch (\PDOException $e) {

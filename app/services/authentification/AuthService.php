@@ -26,8 +26,6 @@ class AuthService {
 
         unset($user['utilisateur_mdp']);
 
-        echo "Connexion reussi";
-
         return $user;
     }
 
