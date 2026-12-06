@@ -1,5 +1,6 @@
 <?php
-    namespace app\models;
+    namespace app\models\authentification;
+    
     use Flight;
     use PDO;
 

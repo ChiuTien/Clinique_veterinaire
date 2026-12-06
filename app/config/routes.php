@@ -5,7 +5,7 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
-use app\controllers\AuthController;
+use app\controllers\authentification\AuthController;
 
 /** 
  * @var Router $router 

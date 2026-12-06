@@ -41,7 +41,7 @@ a fait pour que ca colle quoi). Ne m'en veux pas j'ai un peu ameliorer ta page e
 des liens, c'est deja tres bien, maintenant on pouvoir s'attaquer au metier.  
 Et aussi j'ai alleger Route.php, lis le et tu comprendras
 
-### Metier
+### Metier 1
 
 On a deja la table qu'il nous faut. Mais pour respecter le truc que Mr nous demande il faut  
 qu'on hash les mots de passes.
@@ -54,3 +54,29 @@ qu'on hash les mots de passes.
 C'est la premiere partie du metier, des methodes qui vont controller les valeurs envoyer par  
 les clients, n'hesite pas a mettre beaucoup de condition, il faut que les valeurs soient bien  
 controller depuis le serveur
+
+### Metier 2
+
+Bon, on a deja beaucoup avancer et notre systeme d'authentification peut deja controller les  
+parametre envoyer par le client, mais il s'arrete la. L'etape suivante sera donc de traiter  
+ces parametre avec un AuthService. Ici le plus dure sera de gerer le hashage des mots de passe  
+avant de les mettres en base, et la gestion du temps de session.  
+
+Pour faire simple, le mot de passe ne doit pas etre ecris en claire dans la base, il faut le  
+hasher avant de l'inserer, et lors de la connexion je ne sais pas encore s'il faut le dehasher  
+on demandera a Chat sur ca je pense. Mais aussi la Session, creer une session n'est pas si  
+difficile mais il faut mettre un delai, c'est a dire que si l'utilisateur ne fait rien pendant  
+5 min on va dire, la Session s'expire et il doit se reconnecter. Tous ca sera dans AuthService.php.  
+
+1. AuthService.php (Comme tout a l'heure je le creer en avance dans services/authentification/AuthService.php)
+   1. hasherMotDePasse() [Vanella] (Cette methode dois simplement hasher le mdp et retourner  ce hash)
+   2. verifierMotDePasse() [Mandresy] (Ici on ne peux pas dehasher un mdp, on compare la version hasher avec une autre non hasher, elle doit juste retourner true ou false)
+   3. inscrire() [Vanella] (Tu dois d'abord hasher le mdp avant de l'inserer en base n'oublie pas et verifie l'email, lis jusqu'en bas et tu comprendra)
+   4. connecter() [Mandresy]
+2. Utilisateur.php
+   1. getByEmail() [Vanella] (Je vais modifier la table pour que l'addresse email soit unique a chaque utilisateur et tu vas devoir verifier si l'email existe deja avant de l'inscrire)
+
+### NB:
+
+J'ai deplacer AuthController.php dans controllers/authentification/
+J'aime bien comment tu as fait le crud mais si possible est ce que tu pourrais les mettres dans des try catch et faire monter une exception au cas ou stp. Merci BISOUS !!
