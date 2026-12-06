@@ -48,5 +48,11 @@ class AuthController {
         if($mdp === '') {
             throw new InvalidArgumentException("Mot de passe invalide",400);
         }
+
+        try {
+            $this->authService->connecter($log,$mdp);
+        } catch (Exception $e) {
+            throw $e;
+        }
     }
 }

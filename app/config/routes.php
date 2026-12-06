@@ -19,6 +19,10 @@ $router->group('', function(Router $router) use ($app) {
 		$app->render('authentification/login');
 	});
 
+	$router->get('/accueil', function() use ($app) {
+		$app->render('accueil');
+	});
+
 	$router->get('/inscription',function() use ($app) {
 		$app->render('authentification/inscription');
 	});
@@ -48,7 +52,7 @@ $router->group('', function(Router $router) use ($app) {
 		try{
 			$controller = new AuthController();
 			$controller->loginController($login,$password);
-			$app->redirect('/dashboard');
+			$app->redirect('/accueil');
 		} catch(Exception $e) {
 			Flight::response()->status($e->getCode() ?: 400);
         	$app->render('authentification/login', [

@@ -3,30 +3,117 @@
 namespace app\services\authentification;
 
 use app\models\authentification\UtilisateurModel;
+use app\models\authentification\TentativeModel;
 
 use InvalidArgumentException;
 
 class AuthService {
+    private const MAX_TENTATIVES    = 5;
+    private const DUREE_BLOCAGES    = 300;
+    private const INACTIVITE_MAX    = 300;
+
     private UtilisateurModel $utilisateur;
+    private TentativeModel $tentative;
 
     public function __construct() {
         $this->utilisateur = new UtilisateurModel();
+        $this->tentative = new TentativeModel();
     }
 
     public function verifierMotDePasse(string $mdp, string $hash): bool {
         return password_verify($mdp,$hash);
     }
 
-    public function connecter(string $login, string $mdp) : Array {
-        $user = $this->utilisateur->getByLogin($login);
+    public function initSession(): void {
+        if(session_status() === PHP_SESSION_NONE) {
+            session_set_cookie_params([
+                'lifetime' => self::INACTIVITE_MAX,
+                'path' => '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+            session_start();
+        }
+    }
 
-        if($user === null || !$this->verifierMotDePasse($mdp, $user['utilisateur_mdp'])) {
-            throw new InvalidArgumentException("Login ou mots de passe incorrect",401);
+    public function connecter(string $login, string $mdp) : Array {
+        $this->initSession();
+
+        $tentativeId = $login;
+        $maintenant = time();
+
+        $tent = $this->tentative->getById($tentativeId);
+
+        if($tent !== null && $tent['temps_blocker'] > $maintenant) {
+            $reste = $tent['temps_blocker'] - $maintenant;
+            throw new InvalidArgumentException(
+                "Trop de tentatives. Réessayez dans {$reste} secondes.",
+                409
+            );
         }
 
+
+        $echec = ($tent !== null && $tent['temps_blocker'] === 0) ? $tent['compteur_echec'] : 0;
+
+        $user = $this->utilisateur->getByLogin($login);
+
+        if($user === null || !$this->verifierMotDePasse($mdp, $user['password'])) {
+            $echec++;
+
+            if($echec >= self::MAX_TENTATIVES) {
+                $this->tentative->save($tentativeId,0,$maintenant+self::DUREE_BLOCAGES,$maintenant);
+                throw new InvalidArgumentException(
+                    'Trop de tentatives. Compte bloqué pendant 5 minutes.',
+                    429
+                );
+            }
+
+            $this->tentative->save($tentativeId,$echec,0,$maintenant);
+            $restant = self::MAX_TENTATIVES - $echec;
+
+            throw new InvalidArgumentException(
+                "Login ou mot de passe incorrect ({$restant} essai(s) restant(s)).",
+                401
+            );
+        }
+
+        $this->tentative->reset($tentativeId);
+        session_regenerate_id(true);
+
         unset($user['utilisateur_mdp']);
+        $user['last_activity'] = $maintenant;
+
+        $_SESSION['auth'] = $user;
 
         return $user;
+    }
+
+
+    public function getUtilisateurConnecte(): ?array {
+        $this->initSession();
+
+        $auth = $_SESSION['auth'] ?? null;
+        if (!is_array($auth) || !isset($auth['last_activity'])) {
+            return null;
+        }
+
+        $now = time();
+
+        // Déconnexion si inactif pendant plus de 5 minutes
+        if (($now - (int) $auth['last_activity']) > self::INACTIVITE_MAX) {
+            $this->deconnecter();
+            return null;
+        }
+
+        // Activité détectée : on renouvelle le compteur d'inactivité de 5 minutes
+        $_SESSION['auth']['last_activity'] = $now;
+
+        return $_SESSION['auth'];
+    }
+
+    public function deconnecter(): void {
+        $this->initSession();
+        unset($_SESSION['auth']);
     }
 
     public function hasherMotDePasse(string $mdp) :string{

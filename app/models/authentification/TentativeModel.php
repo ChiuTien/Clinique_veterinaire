@@ -15,7 +15,7 @@ class TentativeModel {
     public function getById(string $login): ?array {
         try {
           $stm = $this->db->prepare(
-            'SELECT id, compteur_echec, temps_blocker, modifier_a FROM tentative WHERE tentative_id = :id'
+            'SELECT tentative_id, compteur_echec, temps_blocker, modifier_a FROM tentative WHERE tentative_id = :id'
           );  
           $stm->execute([':id' => $login]);
           $ligne = $stm->fetch(PDO::FETCH_ASSOC);
@@ -23,7 +23,7 @@ class TentativeModel {
             return null;
           }
           return [
-            'id' => (string) $ligne['id'],
+            'tentative_id' => (string) $ligne['tentative_id'],
             'compteur_echec' => (int) $ligne['compteur_echec'],
             'temps_blocker' => (int) $ligne['temps_blocker'],
             'modifier_a' => (int) $ligne['modifier_a']
@@ -33,7 +33,7 @@ class TentativeModel {
         }
     }
 
-    public function reset(string $lopin): void {
+    public function reset(string $login): void {
         try {
             $stm = $this->db->prepare(
                 'DELETE FROM tentative WHERE tentative_id = :id'
