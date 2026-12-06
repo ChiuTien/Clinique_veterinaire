@@ -9,8 +9,8 @@ use InvalidArgumentException;
 
 class AuthService {
     private const MAX_TENTATIVES    = 5;
-    private const DUREE_BLOCAGES    = 300;
-    private const INACTIVITE_MAX    = 300;
+    private const DUREE_BLOCAGES    = 120;
+    private const INACTIVITE_MAX    = 120;
 
     private UtilisateurModel $utilisateur;
     private TentativeModel $tentative;
@@ -63,7 +63,7 @@ class AuthService {
             if($echec >= self::MAX_TENTATIVES) {
                 $this->tentative->save($tentativeId,0,$maintenant+self::DUREE_BLOCAGES,$maintenant);
                 throw new InvalidArgumentException(
-                    'Trop de tentatives. Compte bloqué pendant 5 minutes.',
+                    'Trop de tentatives. Compte bloqué pendant 2 minutes.',
                     429
                 );
             }
@@ -113,7 +113,23 @@ class AuthService {
 
     public function deconnecter(): void {
         $this->initSession();
-        unset($_SESSION['auth']);
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $params['path'],
+                'domain' => $params['domain'],
+                'secure' => $params['secure'],
+                'httponly' => $params['httponly'],
+                'samesite' => $params['samesite'] ?? 'Lax',
+            ]);
+        }
+
+        if (!session_destroy()) {
+            throw new \RuntimeException('Impossible de terminer la session.');
+        }
     }
 
     public function hasherMotDePasse(string $mdp) :string{

@@ -49,10 +49,14 @@ class AuthController {
             throw new InvalidArgumentException("Mot de passe invalide",400);
         }
 
-        try {
-            $this->authService->connecter($log,$mdp);
-        } catch (Exception $e) {
-            throw $e;
-        }
+        $this->authService->connecter($log,$mdp);
+    }
+
+    public function utilisateurConnecte(): ?array {
+        return $this->authService->getUtilisateurConnecte();
+    }
+
+    public function deconnexionController(): void {
+        $this->authService->deconnecter();
     }
 }

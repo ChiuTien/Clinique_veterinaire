@@ -7,5 +7,8 @@
 </head>
 <body>
     <h1>LOGIN REUSSI</h1>
+    <form method="post" action="/logout">
+        <button type="submit">Se déconnecter</button>
+    </form>
 </body>
 </html>

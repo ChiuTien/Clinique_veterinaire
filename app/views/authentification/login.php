@@ -20,8 +20,7 @@
             </p>
             <p>
                 <label for="password">Mot de passe :</label><br>
-                <input type="password" name="password" id="password" 
-                value="<?=htmlspecialchars($password ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <input type="password" name="password" id="password" required>
             </p>
             <p>
                 <button type="submit">Se connecter</button>
