@@ -1,4 +1,5 @@
 .vscode/
+vendor/
 app/config/config.php
 composer.lock
 .vagrant/

@@ -21,7 +21,8 @@
                         'id' => $row['utilisateur_id'],
                         'login' => $row['utilisateur_log'],
                         'password' => $row['utilisateur_mdp'],
-                        'email' => $row['utilisateur_email']
+                        'email' => $row['utilisateur_email'],
+                        'role' => $row['utilisateur_role']
                     ];
                 }
 
@@ -45,7 +46,8 @@
                         'id' => $row['utilisateur_id'],
                         'login' => $row['utilisateur_log'],
                         'password' => $row['utilisateur_mdp'],
-                        'email' => $row['utilisateur_email']
+                        'email' => $row['utilisateur_email'],
+                        'role' => $row['utilisateur_role']
                     ];
                 }
                 return null;
@@ -68,7 +70,8 @@
                         'id' => $row['utilisateur_id'],
                         'login' => $row['utilisateur_log'],
                         'password' => $row['utilisateur_mdp'],
-                        'email' => $row['utilisateur_email']
+                        'email' => $row['utilisateur_email'],
+                        'role' => $row['utilisateur_role']
                     ];
                 }
                 return null;
