@@ -25,6 +25,6 @@ de l'inscription.
 
 ### Lisaison de tous ca...
 1. La routes qui rediriges vers la pages de reinitialisation [Vanella]
-2. La routes qui envoye les parametes de cette page doit appeler reinitialisationController() [Mandresy]
+2. La routes qui envoye les parametes de cette page doit appeler reinitialisationController() [Vanella]
 3. La methode reinitialisationController() doit appeler la methodes dans AuthService() [Vanella]
-4. Et AuthService doit appeler la methode update dans UtilisateurModel. [Mandresy]
+4. Et AuthService doit appeler la methode update dans UtilisateurModel. [Vanella]
