@@ -1,6 +1,5 @@
 .vscode/
 vendor/
-app/database/base.db
 composer.lock
 .vagrant/
 .runway-creds.json
