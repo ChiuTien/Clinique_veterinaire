@@ -110,3 +110,16 @@ parcequ'on va figer un temps de blocage apres et modifier_a nous dis juste quand
 cette ligne a ete modifier.
 
 On a besoin que de trois methodes pour l'instant , noublie pas les try catch. Apres on se concentrera sur la session et le temps de session et on pourra enfin lier le tout
+
+## Etape 2: Gestion des roles
+
+Afin de distinguer un patron d'un simple utilisateur, on va creer une table appart pour les  
+differents roles. Chaque utilisateur aura droit a un seul role et un role ne peut etre  
+attribuer qu'a un seul utilisateur. De cette regle, on pourra proteger les pages par roles  
+`Rajouter des drois d'action` et aussi des propriete de donner.
+
+### Base de donnee
+
+1. table.sql
+   1. Rajouter une table role(id, libelle) [Mandresy]
+   2. Rajouter une colonne dans la table utilisateur (role_id) [Vanella]
