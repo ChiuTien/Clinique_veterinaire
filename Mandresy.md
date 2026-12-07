@@ -22,3 +22,9 @@ de l'inscription.
    1. Ajouter une method (appeler par le controleur) qui va preparer l'update de la ligne concerner(Il doit donc appler UtilisateurModel.php) [Vanella]
 
 ### NB: Ne pas encore lier, on le fera apres
+
+### Lisaison de tous ca...
+1. La routes qui rediriges vers la pages de reinitialisation
+2. La routes qui envoye les parametes de cette page doit appeler reinitialisationController()
+3. La methode reinitialisationController() doit appeler la methodes dans AuthService()
+4. Et AuthService doit appeler la methode update dans UtilisateurModel.

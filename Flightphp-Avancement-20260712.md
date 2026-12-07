@@ -7,13 +7,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | ChiuTien |
+| ETU 1 (numéro étudiant du membre 1) | ETU003914 |
+| Membre 2 (nom, prénom) | vanella123 |
+| ETU 2 (numéro étudiant du membre 2) | ETU004135 |
+| Contexte choisi (gargote, papeterie, autre) | Clinique_veterinaire |
+| Nom du projet | Clinique_veterinaire |
+| Adresse du dépôt Git | https://github.com/ChiuTien/Clinique_veterinaire.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
