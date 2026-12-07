@@ -28,3 +28,18 @@ de l'inscription.
 2. La routes qui envoye les parametes de cette page doit appeler reinitialisationController() [Vanella]
 3. La methode reinitialisationController() doit appeler la methodes dans AuthService() [Vanella]
 4. Et AuthService doit appeler la methode update dans UtilisateurModel. [Vanella]
+
+# Phase de test
+
+Nous allons d'abord bien verifier et corriger les incoherences pendants cette phase de test.  
+Nous allons inserer en base les quatres roles: visiteur, utilisateur, gestionnaire et  
+administrateur.  
+
+Ensuite, nous allons tester, les inscriptions, les connexions,et les reinitialisation des   
+mots de passe
+
+1. Inserer :
+```sql
+   INSERT INTO roles(libelle) VALUES ('Administrateur');
+```
+2. Test inscriptions et Connexion [Tous les deux]

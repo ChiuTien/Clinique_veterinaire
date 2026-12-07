@@ -16,4 +16,3 @@ create table if not exists roles(
     role_id     INT PRIMARY KEY,
     liblelle    TEXT UNIQUE
 );
-alter table utilisateur add utilisateur_role INT REFERENCES roles(role_id);
