@@ -75,5 +75,8 @@ $router->group('', function(Router $router) use ($app) {
         	]);
 		}
 	});
+	$router->get('/reinitialisationMdp', function() use ($app) {
+		$app->render('authentification/reinitialisationMdp');
+	});
 
 }, [ SecurityHeadersMiddleware::class ]);
