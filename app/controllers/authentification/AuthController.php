@@ -75,8 +75,10 @@ class AuthController {
         if($ancMdp === '') {
             throw new InvalidArgumentException("Ancine mot de passe invalide",400);
         }
-        if($nvcMdp === '') {
+        if($nvMdp === '') {
             throw new InvalidArgumentException("Nouveau mot de passe invalide",400);
         }
+
+        $this->authService->reinitialiserMotDePasse($log, $ancMdp, $nvMdp, $email);
     }
 }

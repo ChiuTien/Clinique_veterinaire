@@ -79,4 +79,24 @@ $router->group('', function(Router $router) use ($app) {
 		$app->render('authentification/reinitialisationMdp');
 	});
 
+	$router->post('/reinitialisationMdp', function() use ($app) {
+		$login = Flight::request()->data['login'] ?? '';
+		$mail = Flight::request()->data['mail'] ?? '';
+		$ancienMdp = Flight::request()->data['ancienMdp'] ?? '';
+		$mdp = Flight::request()->data['mdp'] ?? '';
+
+		try{
+			$controller = new AuthController();
+			$controller->reinitialisationController($login, $mail, $ancienMdp, $mdp);
+			$app->redirect('/accueil');
+		} catch(Exception $e) {
+			Flight::response()->status($e->getCode() ?: 400);
+        	$app->render('authentification/reinitialisationMdp', [
+            	'erreur' => $e->getMessage(),
+            	'login'    => $login,
+            	'mail'   => $mail,
+        	]);
+		}
+	});
+
 }, [ SecurityHeadersMiddleware::class ]);
