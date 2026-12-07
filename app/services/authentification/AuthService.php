@@ -82,7 +82,7 @@ class AuthService {
         $this->tentative->reset($tentativeId);
         session_regenerate_id(true);
 
-        unset($user['utilisateur_mdp']);
+        unset($user['password']);
         $user['last_activity'] = $maintenant;
 
         $_SESSION['auth'] = $user;
