@@ -59,4 +59,24 @@ class AuthController {
     public function deconnexionController(): void {
         $this->authService->deconnecter();
     }
+
+    public function reinitialisationController($log, $email, $ancMdp, $nvMdp): void {
+        $log = is_string($log) ? trim($log) : "";
+        $email = is_string($email) ? trim($email) : "";
+        $ancMdp = is_string($ancMdp) ? trim($ancMdp) : "";
+        $nvMdp = is_string($nvMdp) ? trim($nvMdp) : "";
+
+        if($log === '') {
+            throw new InvalidArgumentException("Nom d'utilisateur invalide",400);
+        }
+        if($email === '') {
+            throw new InvalidArgumentException("Adresse email invalide",400);
+        }
+        if($ancMdp === '') {
+            throw new InvalidArgumentException("Ancine mot de passe invalide",400);
+        }
+        if($nvcMdp === '') {
+            throw new InvalidArgumentException("Nouveau mot de passe invalide",400);
+        }
+    }
 }

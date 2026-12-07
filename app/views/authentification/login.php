@@ -27,6 +27,7 @@
             </p>
         </form>
     </fieldset>
+    <a href="/">Reinitialiser mot de passe</a>
     <a href="/inscription">S'inscrire</a>
 </body>
 </html>
