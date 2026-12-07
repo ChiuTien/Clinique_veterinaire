@@ -15,6 +15,7 @@ class AuthService {
     private UtilisateurModel $utilisateur;
     private TentativeModel $tentative;
 
+
     public function __construct() {
         $this->utilisateur = new UtilisateurModel();
         $this->tentative = new TentativeModel();
@@ -146,6 +147,34 @@ class AuthService {
             return "Inscription réussie";   
         } catch (\Exception $e) {
             throw $e;
+        }
+    }
+
+    public function reinitialiserMotDePasse(string $login, string $ancienMdp, string $nouveauMdp, string $email): string {
+        if($login == null || $ancienMdp == null || $nouveauMdp == null || $email == null
+        || trim($login) === "" || trim($ancienMdp) === "" || trim($nouveauMdp) === "" || trim($email) === ""){
+            throw new InvalidArgumentException("Erreur lors de la réinitialisation du mot de passe",400);
+        }
+
+        $user = $this->utilisateur->getByLogin($login);
+
+        if ($user === null) {
+            throw new InvalidArgumentException("Utilisateur non trouvé", 404);
+        }
+
+        if (!$this->verifierMotDePasse($ancienMdp, $user['password'])) {
+            throw new InvalidArgumentException("Ancien mot de passe incorrect", 401);
+        }
+
+        if ($user['email'] !== $email) {
+            throw new InvalidArgumentException("Adresse email incorrecte", 401);
+        }
+
+        try {
+            $this->utilisateur->updatePassword($login, $this->hasherMotDePasse($nouveauMdp));
+            return "Mot de passe réinitialisé avec succès";
+        } catch (\Exception $e) {
+            throw new \RuntimeException("Erreur lors de la mise à jour du mot de passe", 500);
         }
     }
 }

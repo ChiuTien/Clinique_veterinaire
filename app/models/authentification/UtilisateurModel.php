@@ -93,5 +93,19 @@
                 throw new \Exception("Erreur lors de la création de l'utilisateur: " . $e->getMessage());
             }
         }
+
+        public function updatePassword($login , $newMdp){
+            try{
+                $stmt = $this->db->prepare("UPDATE utilisateur SET utilisateur_mdp = :newMdp WHERE utilisateur_log = :login");
+                $stmt->bindValue(':newMdp', $newMdp);
+                $stmt->bindValue(':login', $login);
+                return $stmt->execute();
+            } catch(\PDOException $e) {
+                // Handle the exception, e.g., log the error or throw a custom exception
+                throw new \Exception("Erreur lors de la mise à jour du mot de passe: " . $e->getMessage());
+            }
+        }
+
+        
     }
 ?>
