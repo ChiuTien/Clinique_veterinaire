@@ -171,7 +171,7 @@ class AuthService {
         }
 
         try {
-            $this->utilisateur->update($login, $this->hasherMotDePasse($nouveauMdp));
+            $this->utilisateur->updatePassword($login, $this->hasherMotDePasse($nouveauMdp));
             return "Mot de passe réinitialisé avec succès";
         } catch (\Exception $e) {
             throw new \RuntimeException("Erreur lors de la mise à jour du mot de passe", 500);
