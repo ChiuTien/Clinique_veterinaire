@@ -123,3 +123,7 @@ attribuer qu'a un seul utilisateur. De cette regle, on pourra proteger les pages
 1. table.sql
    1. Rajouter une table roles(id, libelle) [Mandresy]
    2. Rajouter une colonne dans la table utilisateur (role_id) [Vanella]
+2. UtilisateurModel.php [Mandresy]
+   1. Il faut rajouter la nouvelle colonne dans les requetes
+3. RoleModel.php
+   1. Il faut juste une methode getById() et getAll() [Vanella]
