@@ -121,5 +121,5 @@ attribuer qu'a un seul utilisateur. De cette regle, on pourra proteger les pages
 ### Base de donnee
 
 1. table.sql
-   1. Rajouter une table role(id, libelle) [Mandresy]
+   1. Rajouter une table roles(id, libelle) [Mandresy]
    2. Rajouter une colonne dans la table utilisateur (role_id) [Vanella]

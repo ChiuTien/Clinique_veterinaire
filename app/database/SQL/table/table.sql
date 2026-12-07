@@ -11,3 +11,8 @@ create table if not exists tentative (
     temps_blocker        INTEGER NOT NULL DEFAULT 0,
     modifier_a           INTEGER NOT NULL DEFAULT 0
 );
+
+create table if not exists roles(
+    role_id     INT PRIMARY KEY,
+    liblelle    TEXT UNIQUE
+);
