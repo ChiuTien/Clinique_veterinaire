@@ -9,16 +9,16 @@ de l'inscription.
 
 ### Cote affichage
 1. login.php
-   1. ajouter un lien pour rediriger vers reinitialisationMdp.php (choisi un nom plus court)
+   1. ajouter un lien pour rediriger vers reinitialisationMdp.php (choisi un nom plus court) [Mandresy]
 2. reinitialisationMdp.php
-   1. Forumlaire de saisie du login, de l'email, de l'ancien mdp et du nouveau mdp
+   1. Forumlaire de saisie du login, de l'email, de l'ancien mdp et du nouveau mdp [Vanella]
 
 ### Cote controller
 1. Dans AuthController.php
-   1. Rajouter une methode qui controlle les valeurs envoyer via la page de reinitialisation
+   1. Rajouter une methode qui controlle les valeurs envoyer via la page de reinitialisation [Mandresy]
    
 ### Cote service
 1. Dans AuthService.php
-   1. Ajouter une method (appeler par le controleur) qui va preparer l'update de la ligne concerner
+   1. Ajouter une method (appeler par le controleur) qui va preparer l'update de la ligne concerner(Il doit donc appler UtilisateurModel.php) [Vanella]
 
 ### NB: Ne pas encore lier, on le fera apres
