@@ -16,3 +16,5 @@ create table if not exists roles(
     role_id     INT PRIMARY KEY,
     liblelle    TEXT UNIQUE
 );
+
+alter table roles RENAME COLUMN liblelle TO libelle;
