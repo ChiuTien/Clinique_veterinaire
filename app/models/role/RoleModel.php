@@ -26,7 +26,7 @@
                 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                     $roles[] = [
                         'id' => $row['role_id'],
-                        'libelle' => $row['liblelle']
+                        'libelle' => $row['libelle']
                     ];
                 }
                 return $roles;
