@@ -43,3 +43,15 @@ mots de passe
    INSERT INTO roles(libelle) VALUES ('Administrateur');
 ```
 2. Test inscriptions et Connexion [Tous les deux]
+
+## Gestion des autorisations
+
+Avant d'entrer en profondeur, on va d'abord commencer a partager les differents pages qui  
+seront accessible par different role, le plus simple serait de d'abord commencer par les  
+page qu'un simple `visiteur` puisse acceder: accueil, services, contact, a propos.
+
+### page
+1. header.php (Dans views/include/) [Mandresy] (Barre de navigation, logos, etc)
+2. accueil.php (Dans views/visiteur/accueil.php) [Vanella] (C'est juste une page vitrine mais bon c'est la page d'accueil du clinique donc faut rajouter des images et des descriptions)
+3. service.php (Dans views/visiteur/) [Mandresy] (C'est la page qui propose les services et les reservations de la clinique) 
+4. footer.php (Dans views/include/) [Vanella] (Contact, a propos , etc)

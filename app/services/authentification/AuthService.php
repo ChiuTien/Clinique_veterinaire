@@ -45,6 +45,7 @@ class AuthService {
 
         $tent = $this->tentative->getById($tentativeId);
 
+        //Si l'utilisateur est deja blocker
         if($tent !== null && $tent['temps_blocker'] > $maintenant) {
             $reste = $tent['temps_blocker'] - $maintenant;
             throw new InvalidArgumentException(
@@ -81,7 +82,7 @@ class AuthService {
         $this->tentative->reset($tentativeId);
         session_regenerate_id(true);
 
-        unset($user['utilisateur_mdp']);
+        unset($user['password']);
         $user['last_activity'] = $maintenant;
 
         $_SESSION['auth'] = $user;
@@ -100,7 +101,7 @@ class AuthService {
 
         $now = time();
 
-        // Déconnexion si inactif pendant plus de 5 minutes
+        // Déconnexion si inactif pendant plus de 2 minutes
         if (($now - (int) $auth['last_activity']) > self::INACTIVITE_MAX) {
             $this->deconnecter();
             return null;
