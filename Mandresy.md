@@ -33,7 +33,7 @@ de l'inscription.
 
 Nous allons d'abord bien verifier et corriger les incoherences pendants cette phase de test.  
 Nous allons inserer en base les quatres roles: visiteur, utilisateur, gestionnaire et  
-administrateur.  
+alter table roles RENAME COLUMN liblelle TO libelle;administrateur.  
 
 Ensuite, nous allons tester, les inscriptions, les connexions,et les reinitialisation des   
 mots de passe
