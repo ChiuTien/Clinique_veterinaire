@@ -6,7 +6,7 @@
     <title>Clinique Vétérinaire - Soins pour vos animaux</title>
 </head>
 <body>
-
+    <?php include __DIR__ . '/../include/header.php' ?>
     <main>
 
         <!-- Section principale / Hero -->
@@ -176,6 +176,7 @@
         </section>
 
     </main>
+    <?php include(__DIR__ . '/../include/footer.php') ?>
 
 </body>
 </html>
