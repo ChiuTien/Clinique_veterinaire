@@ -75,3 +75,7 @@ Et pour chaque role on fait un middleware dedier.
 1. AdministrateurMiddleware.php [Mandresy]
 2. GestionnaireMiddleware.php [Vanella]
 3. UtilisateurMiddleware.php [Mandresy]
+
+Notre prochaine etape est de refactoriser les routes pour corrsepondre a ca, 
+
+1. Routes.php [Vanella] (Tu vas devoir reccreer les routes, et rajouter des middleware entre elle)
