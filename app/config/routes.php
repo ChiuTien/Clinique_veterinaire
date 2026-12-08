@@ -99,4 +99,40 @@ $router->group('', function(Router $router) use ($app) {
 		}
 	});
 
+	$router->get('/dashboard', function() use ($app) {
+		$controller = new AuthController();
+		$utilisateur = $controller->utilisateurConnecte();
+
+		if ($utilisateur === null) {
+			$app->redirect('/');
+			return;
+		}
+
+		$app->render('Dashboard');
+	});
+
+	$router->get('/gestionnaire', function() use ($app) {
+		$controller = new AuthController();
+		$utilisateur = $controller->utilisateurConnecte();
+
+		if ($utilisateur === null) {
+			$app->redirect('/');
+			return;
+		}
+
+		$app->render('Gestionnaire');
+	});
+
+	$router->get('/utilisateur', function() use ($app) {
+		$controller = new AuthController();
+		$utilisateur = $controller->utilisateurConnecte();
+
+		if ($utilisateur === null) {
+			$app->redirect('/');
+			return;
+		}
+
+		$app->render('Utilisateur');
+	});
+
 }, [ SecurityHeadersMiddleware::class ]);
