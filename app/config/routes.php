@@ -28,7 +28,7 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 
-		$app->render('accueil');
+		$app->render('visiteur/accueil');
 	});
 
 	$router->post('/logout', function() use ($app) {
