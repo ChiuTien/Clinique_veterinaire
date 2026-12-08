@@ -58,3 +58,20 @@ page qu'un simple `visiteur` puisse acceder: accueil, services, contact, a propo
 5. Dashboard.php [Vanella] (Juste une page static d'abord)
 6. Gestionnaire.php [Vanella] (Juste une page static d'abord)
 7. Utilisiateur.php [Vanella] (Juste une page static d'abord)
+
+### Protection des pages:
+
+Pour chaque pages on va mettre un systeme de protection qui consiste en deux etapes: verifier la session et verifier le role, si l'un des deux est refuser, on renvoit l'utilisateur dans  
+la page antecedant
+
+Pour ce faire, on va utiliser les middleware, ce n'est pas si compliquer en vrai,  
+il faut d'abord le creer, puis l'appeler dans routes.php, on va donc beaucoup  
+toucher aux route.
+
+On va faire un middleware pour la verification de session deja
+
+Et pour chaque role on fait un middleware dedier.
+
+1. AdministrateurMiddleware.php [Mandresy]
+2. GestionnaireMiddleware.php [Vanella]
+3. UtilisateurMiddleware.php [Mandresy]
