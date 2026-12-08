@@ -20,13 +20,13 @@ $router->group('', function(Router $router) use ($app) {
 	});
 
 	$router->get('/accueil', function() use ($app) {
-		$controller = new AuthController();
-		$utilisateur = $controller->utilisateurConnecte();
+		// $controller = new AuthController();
+		// $utilisateur = $controller->utilisateurConnecte();
 
-		if ($utilisateur === null) {
-			$app->redirect('/');
-			return;
-		}
+		// if ($utilisateur === null) {
+		// 	$app->redirect('/');
+		// 	return;
+		// }
 
 		$app->render('visiteur/accueil');
 	});
