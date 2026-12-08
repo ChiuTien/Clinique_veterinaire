@@ -55,3 +55,6 @@ page qu'un simple `visiteur` puisse acceder: accueil, services, contact, a propo
 2. accueil.php (Dans views/visiteur/accueil.php) [Vanella] (C'est juste une page vitrine mais bon c'est la page d'accueil du clinique donc faut rajouter des images et des descriptions)
 3. service.php (Dans views/visiteur/) [Vanella] (C'est la page qui propose les services et les reservations de la clinique) 
 4. footer.php (Dans views/include/) [Mandresy] (Contact, a propos , etc)
+5. Dashboard.php [Vanella] (Juste une page static d'abord)
+6. Gestionnaire.php [Vanella] (Juste une page static d'abord)
+7. Utilisiateur.php [Vanella] (Juste une page static d'abord)
