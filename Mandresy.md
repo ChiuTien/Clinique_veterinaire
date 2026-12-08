@@ -53,5 +53,5 @@ page qu'un simple `visiteur` puisse acceder: accueil, services, contact, a propo
 ### page
 1. header.php (Dans views/include/) [Mandresy] (Barre de navigation, logos, etc)
 2. accueil.php (Dans views/visiteur/accueil.php) [Vanella] (C'est juste une page vitrine mais bon c'est la page d'accueil du clinique donc faut rajouter des images et des descriptions)
-3. service.php (Dans views/visiteur/) [Mandresy] (C'est la page qui propose les services et les reservations de la clinique) 
-4. footer.php (Dans views/include/) [Vanella] (Contact, a propos , etc)
+3. service.php (Dans views/visiteur/) [Vanella] (C'est la page qui propose les services et les reservations de la clinique) 
+4. footer.php (Dans views/include/) [Mandresy] (Contact, a propos , etc)
