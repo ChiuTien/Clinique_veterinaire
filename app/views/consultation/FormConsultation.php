@@ -166,6 +166,10 @@ $veterinaireSelectionne = $consultation['veterinaire_id'] ?? '';
                 <select name="animal_id" id="animal_id" required>
                     <option value="">Sélectionner un animal</option>
 
+                    <?php if (empty($animaux)): ?>
+                        <option value="" disabled>Aucun animal enregistré</option>
+                    <?php endif; ?>
+
                     <?php foreach (($animaux ?? []) as $animal): ?>
                         <option
                             value="<?= (int)$animal['animal_id'] ?>"
@@ -185,6 +189,10 @@ $veterinaireSelectionne = $consultation['veterinaire_id'] ?? '';
 
                 <select name="veterinaire_id" id="veterinaire_id" required>
                     <option value="">Sélectionner un vétérinaire</option>
+
+                    <?php if (empty($veterinaires)): ?>
+                        <option value="" disabled>Aucun vétérinaire enregistré</option>
+                    <?php endif; ?>
 
                     <?php foreach (($veterinaires ?? []) as $veterinaire): ?>
                         <option

@@ -2,145 +2,129 @@
 
 namespace app\controllers;
 
-use InvalidArgumentException;
+use app\models\animal\AnimalModel;
 use app\models\consultation\ConsultationModel;
+use app\models\veterinaire\VeterinaireModel;
+use InvalidArgumentException;
+use RuntimeException;
 
 class ConsultationController
 {
-    protected ConsultationModel $consultationModel;
+    private ConsultationModel $consultationModel;
+    private AnimalModel $animalModel;
+    private VeterinaireModel $veterinaireModel;
 
     public function __construct()
     {
         $this->consultationModel = new ConsultationModel();
+        $this->animalModel = new AnimalModel();
+        $this->veterinaireModel = new VeterinaireModel();
     }
 
-    // Afficher toutes les consultations
-    public function listeConsultation(): array
+    public function listeController(): array
     {
         return $this->consultationModel->getAll();
     }
 
-    // Afficher une consultation précise
-    public function detailConsultatio($id): ?array
+    public function optionsFormulaireController(): array
     {
-        $id = filter_var($id, FILTER_VALIDATE_INT);
+        return [
+            'animaux' => $this->animalModel->getAll(),
+            'veterinaires' => $this->veterinaireModel->getAll(),
+        ];
+    }
 
-        if ($id === false || $id <= 0) {
-            throw new InvalidArgumentException("Identifiant de consultation invalide", 400);
-        }
-
+    public function detailController($id): array
+    {
+        $id = $this->validerIdentifiant($id, 'consultation');
         $consultation = $this->consultationModel->getById($id);
 
         if ($consultation === null) {
-            throw new InvalidArgumentException("Consultation introuvable", 404);
+            throw new InvalidArgumentException('Consultation introuvable', 404);
         }
 
         return $consultation;
     }
 
-    // Ajouter une consultation
-    public function ajouterConsultatio($date, $veterinaireId, $animalId, $motif): void
+    public function ajouterController($date, $veterinaireId, $animalId, $motif): void
     {
-        $date = is_string($date) ? trim($date) : '';
-        $motif = is_string($motif) ? trim($motif) : '';
+        $data = $this->validerDonnees($date, $veterinaireId, $animalId, $motif);
 
-        $veterinaireId = filter_var($veterinaireId, FILTER_VALIDATE_INT);
-        $animalId = filter_var($animalId, FILTER_VALIDATE_INT);
-
-        if ($date === '') {
-            throw new InvalidArgumentException("Date de consultation invalide", 400);
+        if (!$this->consultationModel->create($data)) {
+            throw new RuntimeException('Impossible d’enregistrer la consultation.');
         }
-
-        if ($veterinaireId === false || $veterinaireId <= 0) {
-            throw new InvalidArgumentException("Vétérinaire invalide", 400);
-        }
-
-        if ($animalId === false || $animalId <= 0) {
-            throw new InvalidArgumentException("Animal invalide", 400);
-        }
-
-        if ($motif === '') {
-            throw new InvalidArgumentException("Motif de consultation invalide", 400);
-        }
-
-        // Conversion du format datetime-local vers un format SQL
-        $dateFormatee = str_replace('T', ' ', $date);
-
-        if (strlen($dateFormatee) === 16) {
-            $dateFormatee .= ':00';
-        }
-
-        $data = [
-            'consultation_date' => $dateFormatee,
-            'veterinaire_id' => $veterinaireId,
-            'animal_id' => $animalId,
-            'motif' => $motif
-        ];
-
-        $this->consultationModel->create($data);
     }
 
-    // Modifier une consultation
-    public function modifierConsultatio($id, $date, $veterinaireId, $animalId, $motif): void
+    public function modifierController($id, $date, $veterinaireId, $animalId, $motif): void
     {
-        $id = filter_var($id, FILTER_VALIDATE_INT);
-        $date = is_string($date) ? trim($date) : '';
-        $motif = is_string($motif) ? trim($motif) : '';
+        $id = $this->validerIdentifiant($id, 'consultation');
+        $this->detailController($id);
+        $data = $this->validerDonnees($date, $veterinaireId, $animalId, $motif);
 
-        $veterinaireId = filter_var($veterinaireId, FILTER_VALIDATE_INT);
-        $animalId = filter_var($animalId, FILTER_VALIDATE_INT);
-
-        if ($id === false || $id <= 0) {
-            throw new InvalidArgumentException("Identifiant de consultation invalide", 400);
+        if (!$this->consultationModel->update($id, $data)) {
+            throw new RuntimeException('Impossible de modifier la consultation.');
         }
-
-        if ($date === '') {
-            throw new InvalidArgumentException("Date de consultation invalide", 400);
-        }
-
-        if ($veterinaireId === false || $veterinaireId <= 0) {
-            throw new InvalidArgumentException("Vétérinaire invalide", 400);
-        }
-
-        if ($animalId === false || $animalId <= 0) {
-            throw new InvalidArgumentException("Animal invalide", 400);
-        }
-
-        if ($motif === '') {
-            throw new InvalidArgumentException("Motif de consultation invalide", 400);
-        }
-
-        $dateFormatee = str_replace('T', ' ', $date);
-
-        if (strlen($dateFormatee) === 16) {
-            $dateFormatee .= ':00';
-        }
-
-        // Vérifier que la consultation existe
-        $this->detailConsultatio($id);
-
-        $data = [
-            'consultation_date' => $dateFormatee,
-            'veterinaire_id' => $veterinaireId,
-            'animal_id' => $animalId,
-            'motif' => $motif
-        ];
-
-        $this->consultationModel->update($id, $data);
     }
 
-    // Supprimer une consultation
-    public function supprimerConsultatio($id): void
+    public function supprimerController($id): void
     {
-        $id = filter_var($id, FILTER_VALIDATE_INT);
-
-        if ($id === false || $id <= 0) {
-            throw new InvalidArgumentException("Identifiant de consultation invalide", 400);
-        }
-
-        // Vérifier que la consultation existe
+        $id = $this->validerIdentifiant($id, 'consultation');
         $this->detailController($id);
 
-        $this->consultationModel->delete($id);
+        if (!$this->consultationModel->delete($id)) {
+            throw new RuntimeException('Impossible de supprimer la consultation.');
+        }
+    }
+
+    private function validerDonnees($date, $veterinaireId, $animalId, $motif): array
+    {
+        if (!is_string($date)) {
+            throw new InvalidArgumentException('Date de consultation invalide', 400);
+        }
+
+        $date = trim($date);
+        $dateFormatee = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $date);
+        $dateErreurs = \DateTimeImmutable::getLastErrors();
+
+        if (
+            $dateFormatee === false
+            || ($dateErreurs !== false && ($dateErreurs['warning_count'] > 0 || $dateErreurs['error_count'] > 0))
+            || $dateFormatee->format('Y-m-d\TH:i') !== $date
+        ) {
+            throw new InvalidArgumentException('Date de consultation invalide', 400);
+        }
+
+        $veterinaireId = $this->validerIdentifiant($veterinaireId, 'vétérinaire');
+        $animalId = $this->validerIdentifiant($animalId, 'animal');
+
+        if ($this->veterinaireModel->getById($veterinaireId) === null) {
+            throw new InvalidArgumentException('Vétérinaire introuvable', 404);
+        }
+
+        if ($this->animalModel->getById($animalId) === null) {
+            throw new InvalidArgumentException('Animal introuvable', 404);
+        }
+
+        if (!is_string($motif) || trim($motif) === '') {
+            throw new InvalidArgumentException('Motif de consultation invalide', 400);
+        }
+
+        return [
+            'consultation_date' => $dateFormatee->format('Y-m-d H:i:s'),
+            'veterinaire_id' => $veterinaireId,
+            'animal_id' => $animalId,
+            'motif' => trim($motif),
+        ];
+    }
+
+    private function validerIdentifiant($id, string $type): int
+    {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id <= 0) {
+            throw new InvalidArgumentException('Identifiant de ' . $type . ' invalide', 400);
+        }
+
+        return $id;
     }
 }

@@ -141,7 +141,7 @@ $router->group('', function(Router $router) use ($app) {
 
         $controller = new ConsultationController();
 
-        $consultations = $controller->listeConsultation();
+        $consultations = $controller->listeController();
 
         $app->render('consultation/ListeConsultation', [
             'consultations' => $consultations
@@ -153,9 +153,11 @@ $router->group('', function(Router $router) use ($app) {
     // Formulaire d'ajout
     $router->get('/consultations/create', function() use ($app) {
 
-        $app->render('consultation/FormConsultation', [
-            'isModification' => false
-        ]);
+        $controller = new ConsultationController();
+        $app->render(
+            'consultation/FormConsultation',
+            $controller->optionsFormulaireController()
+        );
 
     })->addMiddleware(ConsultationMiddleware::class);
 
@@ -163,20 +165,22 @@ $router->group('', function(Router $router) use ($app) {
     // Enregistrement d'une consultation
     $router->post('/consultations', function() use ($app) {
 
-        $date = Flight::request()->data['consultation_date'] ?? '';
-        $veterinaireId = Flight::request()->data['veterinaire_id'] ?? '';
-        $animalId = Flight::request()->data['animal_id'] ?? '';
-        $motif = Flight::request()->data['motif'] ?? '';
+        $donnees = [
+            'consultation_date' => Flight::request()->data['consultation_date'] ?? '',
+            'veterinaire_id' => Flight::request()->data['veterinaire_id'] ?? '',
+            'animal_id' => Flight::request()->data['animal_id'] ?? '',
+            'motif' => Flight::request()->data['motif'] ?? '',
+        ];
 
         try {
 
             $controller = new ConsultationController();
 
             $controller->ajouterController(
-                $date,
-                $veterinaireId,
-                $animalId,
-                $motif
+                $donnees['consultation_date'],
+                $donnees['veterinaire_id'],
+                $donnees['animal_id'],
+                $donnees['motif']
             );
 
             $app->redirect('/consultations');
@@ -185,9 +189,11 @@ $router->group('', function(Router $router) use ($app) {
 
             Flight::response()->status($e->getCode() ?: 400);
 
-            $app->render('consultation/formulaire', [
-                'erreur' => $e->getMessage()
-            ]);
+            $controller = new ConsultationController();
+            $app->render('consultation/FormConsultation', array_merge(
+                $controller->optionsFormulaireController(),
+                ['erreur' => $e->getMessage(), 'consultation' => $donnees]
+            ));
         }
 
     })->addMiddleware(ConsultationMiddleware::class);
@@ -202,9 +208,7 @@ $router->group('', function(Router $router) use ($app) {
 
             $consultation = $controller->detailController($id);
 
-            $app->render('consultation/detail', [
-                'consultation' => $consultation
-            ]);
+            Flight::json($consultation);
 
         } catch (Exception $e) {
 
@@ -223,10 +227,10 @@ $router->group('', function(Router $router) use ($app) {
         try {
 
             $consultation = $controller->detailController($id);
-
-            $app->render('consultation/formulaire', [
-                'consultation' => $consultation
-            ]);
+            $app->render('consultation/FormConsultation', array_merge(
+                $controller->optionsFormulaireController(),
+                ['consultation' => $consultation]
+            ));
 
         } catch (Exception $e) {
 
@@ -240,10 +244,13 @@ $router->group('', function(Router $router) use ($app) {
     // Modification d'une consultation
     $router->post('/consultations/@id', function($id) use ($app) {
 
-        $date = Flight::request()->data['consultation_date'] ?? '';
-        $veterinaireId = Flight::request()->data['veterinaire_id'] ?? '';
-        $animalId = Flight::request()->data['animal_id'] ?? '';
-        $motif = Flight::request()->data['motif'] ?? '';
+        $donnees = [
+            'consultation_id' => $id,
+            'consultation_date' => Flight::request()->data['consultation_date'] ?? '',
+            'veterinaire_id' => Flight::request()->data['veterinaire_id'] ?? '',
+            'animal_id' => Flight::request()->data['animal_id'] ?? '',
+            'motif' => Flight::request()->data['motif'] ?? '',
+        ];
 
         try {
 
@@ -251,10 +258,10 @@ $router->group('', function(Router $router) use ($app) {
 
             $controller->modifierController(
                 $id,
-                $date,
-                $veterinaireId,
-                $animalId,
-                $motif
+                $donnees['consultation_date'],
+                $donnees['veterinaire_id'],
+                $donnees['animal_id'],
+                $donnees['motif']
             );
 
             $app->redirect('/consultations');
@@ -262,7 +269,11 @@ $router->group('', function(Router $router) use ($app) {
         } catch (Exception $e) {
 
             Flight::response()->status($e->getCode() ?: 400);
-            Flight::response()->write($e->getMessage());
+            $controller = new ConsultationController();
+            $app->render('consultation/FormConsultation', array_merge(
+                $controller->optionsFormulaireController(),
+                ['erreur' => $e->getMessage(), 'consultation' => $donnees]
+            ));
         }
 
     })->addMiddleware(ConsultationMiddleware::class);

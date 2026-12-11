@@ -233,13 +233,13 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                             <?php $id = (int) $consultation['consultation_id']; ?>
                             <tr>
                                 <td>
-                                    <div class="animal-name"><?= $consultation['animal_nom'] ?></div>
-                                    <div class="animal-category"><?= $consultation['animal_categorie'] ?></div>
+                                    <div class="animal-name"><?= $escape($consultation['animal_nom']) ?></div>
+                                    <div class="animal-category"><?= $escape($consultation['animal_categorie']) ?></div>
                                 </td>
-                                <td><?= $consultation['proprietaire_nom'] ?></td>
-                                <td><?= $consultation['veterinaire_nom'] ?></td>
+                                <td><?= $escape($consultation['proprietaire_nom']) ?></td>
+                                <td><?= $escape($consultation['veterinaire_nom']) ?></td>
                                 <td><?= (new DateTimeImmutable($consultation['consultation_date']))->format('d/m/Y H:i') ?></td>
-                                <td class="motif"><?= $consultation['motif'] ?></td>
+                                <td class="motif"><?= $escape($consultation['motif']) ?></td>
                                 <td>
                                     <div class="actions">
                                         <a href="/consultations/<?= $id ?>/edit" class="btn-edit">Modifier</a>

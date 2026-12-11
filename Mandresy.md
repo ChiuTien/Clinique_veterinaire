@@ -102,6 +102,10 @@ Notre prochaine etape est de refactoriser les routes pour corrsepondre a ca,
                                 - proprietaire_adresse
                                 - proprietaire_telephone
   
-- creation de page de consultation
+- creation de page de consultation , liste 
 - crud de consultation 
-- 
+- crud animal ... veterinaire ...
+
+## Fonctionnalite 2 : gestion des rendez-vous 
+- creation de table : 
+          - 
