@@ -7,7 +7,10 @@
     <meta name="description" content="Tableau de bord d'administration : statistiques, activité récente et gestion.">
 </head>
 <body>
-
+    <?php 
+   // session_start();
+    var_dump($_SESSION['auth']);
+     ?>
     <!-- EN-TÊTE -->
     <header>
         <h1>Tableau de bord</h1>
@@ -24,7 +27,6 @@
     <!-- LAYOUT PRINCIPAL -->
     <div>
 
-        
         <!-- CONTENU PRINCIPAL -->
         <main>
 

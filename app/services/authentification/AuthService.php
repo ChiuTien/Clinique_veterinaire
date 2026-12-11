@@ -86,10 +86,9 @@ class AuthService {
         $user['last_activity'] = $maintenant;
 
         $_SESSION['auth'] = $user;
-
+        //var_dump($_SESSION['auth']); // Debug: afficher les informations de session
         return $user;
     }
-
 
     public function getUtilisateurConnecte(): ?array {
         $this->initSession();

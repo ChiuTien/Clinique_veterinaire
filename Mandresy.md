@@ -79,3 +79,33 @@ Et pour chaque role on fait un middleware dedier.
 Notre prochaine etape est de refactoriser les routes pour corrsepondre a ca, 
 
 1. Routes.php [Vanella] (Tu vas devoir reccreer les routes, et rajouter des middleware entre elle)
+
+## Fonctionnalite 1 : consultation 
+
+- creation de table 
+                - animal : - animal_id
+                           - animal_nom
+                           - animal_categorie
+                           - proprietaire_id
+                - veterinaire : 
+                            - id
+                            - veterinaire_nom
+                - consultation :
+                                - consultation_id
+                                - consultation_date
+                                - veterinaire_id
+                                - motif
+  
+                - proprietaire : 
+                                - proprietaire_id
+                                - proprietaire_nom
+                                - proprietaire_adresse
+                                - proprietaire_telephone
+  
+- creation de page de consultation , liste 
+- crud de consultation 
+- crud animal ... veterinaire ...
+
+## Fonctionnalite 2 : gestion des rendez-vous 
+- creation de table : 
+          - 
