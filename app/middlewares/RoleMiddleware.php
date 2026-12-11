@@ -11,6 +11,11 @@ abstract class RoleMiddleware {
 
     protected string $roleAutorise;
 
+    protected function rolesAutorises(): array
+    {
+        return [$this->roleAutorise];
+    }
+
     public function before(array $params): void {
 
         // Vérifier si l'utilisateur est connecté
@@ -43,7 +48,10 @@ abstract class RoleMiddleware {
 
         $role = (new RoleModel())->getById($roleId);
 
-        if ($role === null || ($role['libelle'] ?? null) !== $this->roleAutorise) {
+        if (
+            $role === null
+            || !in_array($role['libelle'] ?? null, $this->rolesAutorises(), true)
+        ) {
             Flight::halt(403, 'Accès interdit');
         }
     }

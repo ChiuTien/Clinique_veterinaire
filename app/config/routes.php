@@ -1,9 +1,11 @@
 <?php
 
 use app\controllers\authentification\AuthController;
+use app\controllers\ConsultationController;
 
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AdministrateurMiddleware;
+use app\middlewares\ConsultationMiddleware;
 use app\middlewares\GestionnaireMiddleware;
 use app\middlewares\UtilisateurMiddleware;
 
@@ -133,6 +135,156 @@ $router->group('', function(Router $router) use ($app) {
     $router->get('/utilisateur', function() use ($app) {
         $app->render('Utilisateur');
     })->addMiddleware(UtilisateurMiddleware::class);
+
+    // Liste des consultations
+    $router->get('/consultations', function() use ($app) {
+
+        $controller = new ConsultationController();
+
+        $consultations = $controller->listeConsultation();
+
+        $app->render('consultation/ListeConsultation', [
+            'consultations' => $consultations
+        ]);
+
+    })->addMiddleware(AdministrateurMiddleware::class);
+
+
+    // Formulaire d'ajout
+    $router->get('/consultations/create', function() use ($app) {
+
+        $app->render('consultation/FormConsultation', [
+            'isModification' => false
+        ]);
+
+    })->addMiddleware(ConsultationMiddleware::class);
+
+
+    // Enregistrement d'une consultation
+    $router->post('/consultations', function() use ($app) {
+
+        $date = Flight::request()->data['consultation_date'] ?? '';
+        $veterinaireId = Flight::request()->data['veterinaire_id'] ?? '';
+        $animalId = Flight::request()->data['animal_id'] ?? '';
+        $motif = Flight::request()->data['motif'] ?? '';
+
+        try {
+
+            $controller = new ConsultationController();
+
+            $controller->ajouterController(
+                $date,
+                $veterinaireId,
+                $animalId,
+                $motif
+            );
+
+            $app->redirect('/consultations');
+
+        } catch (Exception $e) {
+
+            Flight::response()->status($e->getCode() ?: 400);
+
+            $app->render('consultation/formulaire', [
+                'erreur' => $e->getMessage()
+            ]);
+        }
+
+    })->addMiddleware(ConsultationMiddleware::class);
+
+
+    // Détails d'une consultation
+    $router->get('/consultations/@id', function($id) use ($app) {
+
+        $controller = new ConsultationController();
+
+        try {
+
+            $consultation = $controller->detailController($id);
+
+            $app->render('consultation/detail', [
+                'consultation' => $consultation
+            ]);
+
+        } catch (Exception $e) {
+
+            Flight::response()->status($e->getCode() ?: 400);
+            Flight::response()->write($e->getMessage());
+        }
+
+    })->addMiddleware(ConsultationMiddleware::class);
+
+
+    // Formulaire de modification
+    $router->get('/consultations/@id/edit', function($id) use ($app) {
+
+        $controller = new ConsultationController();
+
+        try {
+
+            $consultation = $controller->detailController($id);
+
+            $app->render('consultation/formulaire', [
+                'consultation' => $consultation
+            ]);
+
+        } catch (Exception $e) {
+
+            Flight::response()->status($e->getCode() ?: 400);
+            Flight::response()->write($e->getMessage());
+        }
+
+    })->addMiddleware(ConsultationMiddleware::class);
+
+
+    // Modification d'une consultation
+    $router->post('/consultations/@id', function($id) use ($app) {
+
+        $date = Flight::request()->data['consultation_date'] ?? '';
+        $veterinaireId = Flight::request()->data['veterinaire_id'] ?? '';
+        $animalId = Flight::request()->data['animal_id'] ?? '';
+        $motif = Flight::request()->data['motif'] ?? '';
+
+        try {
+
+            $controller = new ConsultationController();
+
+            $controller->modifierController(
+                $id,
+                $date,
+                $veterinaireId,
+                $animalId,
+                $motif
+            );
+
+            $app->redirect('/consultations');
+
+        } catch (Exception $e) {
+
+            Flight::response()->status($e->getCode() ?: 400);
+            Flight::response()->write($e->getMessage());
+        }
+
+    })->addMiddleware(ConsultationMiddleware::class);
+
+
+    $router->post('/consultations/@id/delete', function($id) use ($app) {
+
+        try {
+
+            $controller = new ConsultationController();
+
+            $controller->supprimerController($id);
+
+            $app->redirect('/consultations');
+
+        } catch (Exception $e) {
+
+            Flight::response()->status($e->getCode() ?: 400);
+            Flight::response()->write($e->getMessage());
+        }
+
+    })->addMiddleware(ConsultationMiddleware::class);
 
 
 }, [SecurityHeadersMiddleware::class]);
