@@ -18,3 +18,12 @@ create table if not exists roles(
 );
 
 alter table roles RENAME COLUMN liblelle TO libelle;
+
+INSERT INTO roles (role_id, libelle) VALUES
+(1, 'Administrateur'),
+(2, 'Gestionnaire'),
+(3, 'Utilisateur')
+ON CONFLICT (role_id) DO NOTHING;
+
+update utilisateur set utilisateur_role = 1 where utilisateur_id = 5;
+

@@ -13,7 +13,7 @@
 
         public function getById($id){
             $stmt = $this->db->prepare("SELECT * FROM roles WHERE role_id = :id");
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
             $role = $stmt->fetch(PDO::FETCH_ASSOC);
             return $role ?: null;
