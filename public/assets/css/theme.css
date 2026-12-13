@@ -1,0 +1,427 @@
+/* =========================================================
+   THEME GLOBAL — Clinique Vétérinaire des Amis
+   Palette : #F8FAFC #0D7377 #2A9D8F #E76F51 #1E293B
+   À charger APRÈS bootstrap.min.css
+   ========================================================= */
+
+:root {
+  /* Palette */
+  --blanc-clinique: #F8FAFC;
+  --surface: #FFFFFF;
+  --sarcelle: #0D7377;
+  --sarcelle-dark: #0A5C60;
+  --sarcelle-soft: #E6F4F4;
+  --eucalyptus: #2A9D8F;
+  --eucalyptus-dark: #22867A;
+  --eucalyptus-soft: #E8F5F3;
+  --corail: #E76F51;
+  --corail-dark: #CF5A3E;
+  --corail-soft: #FDEDE9;
+  --nuit: #1E293B;
+  --nuit-soft: #475569;
+  --muted: #64748B;
+  --border: #E2E8F0;
+
+  /* Rayons / ombres */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.05);
+  --shadow: 0 6px 20px rgba(30, 41, 59, 0.07);
+  --shadow-lg: 0 12px 32px rgba(30, 41, 59, 0.10);
+
+  /* Alias Bootstrap */
+  --bs-primary: var(--sarcelle);
+  --bs-primary-rgb: 13, 115, 119;
+  --bs-body-bg: var(--blanc-clinique);
+  --bs-body-color: var(--nuit);
+  --bs-border-color: var(--border);
+  --bs-link-color: var(--sarcelle);
+  --bs-link-hover-color: var(--sarcelle-dark);
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: var(--blanc-clinique);
+  color: var(--nuit);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--nuit);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+a { color: var(--sarcelle); text-decoration: none; }
+a:hover { color: var(--sarcelle-dark); text-decoration: underline; }
+
+.text-muted-clinic { color: var(--muted) !important; }
+.text-nuit { color: var(--nuit) !important; }
+.text-sarcelle { color: var(--sarcelle) !important; }
+.text-eucalyptus { color: var(--eucalyptus) !important; }
+.text-corail { color: var(--corail) !important; }
+
+.bg-clinique { background: var(--blanc-clinique) !important; }
+.bg-surface { background: var(--surface) !important; }
+
+/* ---------- Eyebrow / sous-titres ---------- */
+.eyebrow {
+  color: var(--sarcelle);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  transition: background .18s, border-color .18s, color .18s, box-shadow .18s;
+}
+
+.btn-clinic, .btn-primary {
+  background: var(--sarcelle);
+  border-color: var(--sarcelle);
+  color: #fff;
+}
+.btn-clinic:hover, .btn-primary:hover,
+.btn-clinic:focus, .btn-primary:focus {
+  background: var(--sarcelle-dark);
+  border-color: var(--sarcelle-dark);
+  color: #fff;
+  box-shadow: 0 0 0 .2rem rgba(13, 115, 119, 0.2);
+}
+
+.btn-cta {
+  background: var(--corail);
+  border: 1px solid var(--corail);
+  color: #fff;
+}
+.btn-cta:hover, .btn-cta:focus {
+  background: var(--corail-dark);
+  border-color: var(--corail-dark);
+  color: #fff;
+  box-shadow: 0 0 0 .2rem rgba(231, 111, 81, 0.22);
+}
+
+.btn-eucalyptus {
+  background: var(--eucalyptus);
+  border: 1px solid var(--eucalyptus);
+  color: #fff;
+}
+.btn-eucalyptus:hover, .btn-eucalyptus:focus {
+  background: var(--eucalyptus-dark);
+  border-color: var(--eucalyptus-dark);
+  color: #fff;
+}
+
+.btn-outline-clinic {
+  background: transparent;
+  border: 1px solid var(--sarcelle);
+  color: var(--sarcelle);
+}
+.btn-outline-clinic:hover, .btn-outline-clinic:focus {
+  background: var(--sarcelle-soft);
+  color: var(--sarcelle-dark);
+}
+
+.btn-ghost {
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: var(--nuit-soft);
+}
+.btn-ghost:hover { background: #E2E8F0; color: var(--nuit); }
+
+.btn-danger-clinic {
+  background: var(--corail-soft);
+  border: 1px solid transparent;
+  color: var(--corail-dark);
+}
+.btn-danger-clinic:hover { background: #FADCD4; color: var(--corail-dark); }
+
+/* ---------- Cartes ---------- */
+.card, .clinic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.clinic-card { box-shadow: var(--shadow); }
+
+.card-header-clinic {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+  font-weight: 700;
+  color: var(--nuit);
+}
+
+/* ---------- Formulaires ---------- */
+.form-label {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--nuit-soft);
+  margin-bottom: .4rem;
+}
+
+.form-control, .form-select {
+  border: 1px solid #DCE1E8;
+  border-radius: var(--radius-sm);
+  padding: .7rem .9rem;
+  font-size: .95rem;
+  color: var(--nuit);
+  background: #fff;
+  transition: border-color .18s, box-shadow .18s;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--sarcelle);
+  box-shadow: 0 0 0 .2rem rgba(13, 115, 119, 0.15);
+  outline: none;
+}
+.form-control::placeholder { color: #A0AEC0; }
+
+textarea.form-control { resize: vertical; min-height: 110px; }
+
+.form-check-input:checked {
+  background-color: var(--sarcelle);
+  border-color: var(--sarcelle);
+}
+
+/* ---------- Alertes ---------- */
+.alert-clinic-error {
+  background: var(--corail-soft);
+  color: var(--corail-dark);
+  border: 1px solid #F8C9BD;
+  border-radius: var(--radius-sm);
+  padding: .85rem 1rem;
+  font-size: .9rem;
+}
+
+.alert-clinic-success {
+  background: var(--eucalyptus-soft);
+  color: var(--eucalyptus-dark);
+  border: 1px solid #BFE5E0;
+  border-radius: var(--radius-sm);
+  padding: .85rem 1rem;
+  font-size: .9rem;
+}
+
+.alert-clinic-info {
+  background: var(--sarcelle-soft);
+  color: var(--sarcelle-dark);
+  border: 1px solid #BFE0E1;
+  border-radius: var(--radius-sm);
+  padding: .85rem 1rem;
+  font-size: .9rem;
+}
+
+/* ---------- Tableaux ---------- */
+.table-clinic {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+.table-clinic thead th {
+  background: var(--sarcelle-soft);
+  color: var(--nuit);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 700;
+  padding: .85rem .75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.table-clinic tbody td {
+  padding: .85rem .75rem;
+  border-bottom: 1px solid #EEF2F6;
+  font-size: .9rem;
+  vertical-align: middle;
+}
+.table-clinic tbody tr:hover { background: #FAFCFD; }
+
+/* ---------- Badges / statuts ---------- */
+.badge-clinic {
+  display: inline-block;
+  padding: .3rem .6rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.badge-sarcelle   { background: var(--sarcelle-soft);   color: var(--sarcelle-dark); }
+.badge-eucalyptus { background: var(--eucalyptus-soft); color: var(--eucalyptus-dark); }
+.badge-corail     { background: var(--corail-soft);     color: var(--corail-dark); }
+.badge-nuit       { background: #E2E8F0;                color: var(--nuit); }
+
+/* ---------- Layout utilitaire ---------- */
+.page-wrap {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.page-header { margin-bottom: 1.5rem; }
+.page-header h1 { font-size: 1.75rem; margin-bottom: .35rem; }
+.page-header p { color: var(--muted); font-size: .95rem; margin: 0; }
+
+/* ---------- Navigation latérale ---------- */
+body.has-sidebar { padding-left: 16rem; }
+
+.clinic-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1030;
+  display: flex;
+  flex-direction: column;
+  width: 15rem;
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+  background: var(--nuit);
+  color: #fff;
+}
+
+.clinic-sidebar-brand {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: .5rem .75rem 1.25rem;
+}
+
+.clinic-sidebar-brand:hover { color: #fff; text-decoration: none; }
+
+.clinic-sidebar nav ul {
+  display: grid;
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clinic-sidebar nav a,
+.clinic-sidebar-logout button {
+  display: block;
+  width: 100%;
+  padding: .7rem .75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #CBD5E1;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.clinic-sidebar nav a:hover,
+.clinic-sidebar-logout button:hover {
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  text-decoration: none;
+}
+
+.clinic-sidebar nav a[aria-current="page"] {
+  background: var(--sarcelle);
+  color: #fff;
+}
+
+.clinic-sidebar-logout { margin-top: auto; }
+.clinic-sidebar-logout button { cursor: pointer; }
+
+/* ---------- Auth (inscription / login / reset) ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(42, 157, 143, 0.08), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(13, 115, 119, 0.08), transparent 40%),
+    var(--blanc-clinique);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 2.25rem;
+}
+
+.auth-card h1 {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-bottom: .4rem;
+}
+
+.auth-card .subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: .9rem;
+  margin-bottom: 1.75rem;
+}
+
+.auth-card .form-group { margin-bottom: 1.1rem; }
+
+.auth-card .btn-submit {
+  width: 100%;
+  padding: .8rem;
+  font-size: .95rem;
+  margin-top: .4rem;
+}
+
+.auth-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 1.5rem;
+  font-size: .9rem;
+}
+
+.auth-links a { color: var(--sarcelle); }
+.auth-links a:hover { color: var(--sarcelle-dark); text-decoration: underline; }
+
+.auth-footer-link {
+  display: block;
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: .9rem;
+  color: var(--sarcelle);
+}
+
+/* Focus visible accessible */
+:focus-visible {
+  outline: 2px solid var(--sarcelle);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 576px) {
+  .auth-card { padding: 1.6rem 1.25rem; }
+  .page-wrap { padding: 1.25rem .9rem; }
+  .page-header h1 { font-size: 1.4rem; }
+}
+
+@media (max-width: 767.98px) {
+  body.has-sidebar { padding-left: 0; }
+  .clinic-sidebar {
+    position: static;
+    width: auto;
+    padding: .75rem;
+  }
+  .clinic-sidebar-brand { padding: .35rem .5rem .75rem; }
+  .clinic-sidebar nav ul { display: flex; flex-wrap: wrap; }
+  .clinic-sidebar nav a,
+  .clinic-sidebar-logout button { padding: .55rem .65rem; }
+  .clinic-sidebar-logout { margin-top: .5rem; }
+}

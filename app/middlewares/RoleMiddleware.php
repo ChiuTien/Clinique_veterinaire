@@ -54,5 +54,7 @@ abstract class RoleMiddleware {
         ) {
             Flight::halt(403, 'Accès interdit');
         }
+
+        Flight::app()->set('currentUserRole', $role['libelle']);
     }
 }
