@@ -4,6 +4,7 @@ use app\controllers\authentification\AuthController;
 use app\controllers\ConsultationController;
 use app\controllers\WorkflowController;
 use app\controllers\UtilisateurAdminController;
+use app\controllers\CatalogueController;
 use app\exceptions\WorkflowException;
 
 use app\middlewares\SecurityHeadersMiddleware;
@@ -600,5 +601,95 @@ $router->group('', function(Router $router) use ($app) {
             ]);
         }
     })->addMiddleware(ConsultationMiddleware::class);
+
+    foreach (['animaux', 'proprietaires', 'veterinaires'] as $type) {
+        $router->get('/' . $type, function() use ($app, $type) {
+            $app->render('catalogue/Liste', array_merge(
+                (new CatalogueController())->page($type),
+                ['csrf' => CsrfToken::value(), 'succes' => isset($_GET['succes'])]
+            ));
+        })->addMiddleware(ConsultationMiddleware::class);
+
+        $router->get('/' . $type . '/create', function() use ($app, $type) {
+            $app->render('catalogue/Form', array_merge(
+                (new CatalogueController())->page($type),
+                ['csrf' => CsrfToken::value()]
+            ));
+        })->addMiddleware(ConsultationMiddleware::class);
+
+        $router->post('/' . $type, function() use ($app, $type) {
+            $controller = new CatalogueController();
+            try {
+                CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
+                $controller->enregistrer($type, Flight::request()->data->getData());
+                $app->redirect('/' . $type . '?succes=1');
+            } catch (InvalidArgumentException | RuntimeException $e) {
+                $status = $e instanceof \PDOException ? 500 : ($e->getCode() ?: 400);
+                if ($e instanceof \PDOException) {
+                    error_log($e->getMessage());
+                }
+                Flight::response()->status($status);
+                $data = $controller->page($type);
+                $app->render('catalogue/Form', array_merge($data, [
+                    'csrf' => CsrfToken::value(),
+                    'erreur' => $e instanceof \PDOException
+                        ? 'Impossible d’enregistrer cet élément.'
+                        : $e->getMessage(),
+                ]));
+            }
+        })->addMiddleware(ConsultationMiddleware::class);
+
+        $router->get('/' . $type . '/@id/edit', function($id) use ($app, $type) {
+            $app->render('catalogue/Form', array_merge(
+                (new CatalogueController())->page($type, $id),
+                ['csrf' => CsrfToken::value()]
+            ));
+        })->addMiddleware(ConsultationMiddleware::class);
+
+        $router->post('/' . $type . '/@id', function($id) use ($app, $type) {
+            $controller = new CatalogueController();
+            try {
+                CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
+                $controller->enregistrer($type, Flight::request()->data->getData(), $id);
+                $app->redirect('/' . $type . '?succes=1');
+            } catch (InvalidArgumentException | RuntimeException $e) {
+                $status = $e instanceof \PDOException ? 500 : ($e->getCode() ?: 400);
+                if ($e instanceof \PDOException) {
+                    error_log($e->getMessage());
+                }
+                Flight::response()->status($status);
+                $data = $controller->page($type, $id);
+                $app->render('catalogue/Form', array_merge($data, [
+                    'csrf' => CsrfToken::value(),
+                    'erreur' => $e instanceof \PDOException
+                        ? 'Impossible de modifier cet élément.'
+                        : $e->getMessage(),
+                ]));
+            }
+        })->addMiddleware(ConsultationMiddleware::class);
+
+        $router->post('/' . $type . '/@id/delete', function($id) use ($app, $type) {
+            try {
+                CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
+                (new CatalogueController())->supprimer($type, $id);
+                $app->redirect('/' . $type . '?succes=1');
+            } catch (InvalidArgumentException | RuntimeException $e) {
+                $status = $e instanceof \PDOException ? 409 : ($e->getCode() ?: 400);
+                if ($e instanceof \PDOException) {
+                    error_log($e->getMessage());
+                }
+                Flight::response()->status($status);
+                $app->render('catalogue/Liste', array_merge(
+                    (new CatalogueController())->page($type),
+                    [
+                        'csrf' => CsrfToken::value(),
+                        'erreur' => $e instanceof \PDOException
+                            ? 'Impossible de supprimer cet élément car il est encore utilisé.'
+                            : $e->getMessage(),
+                    ]
+                ));
+            }
+        })->addMiddleware(ConsultationMiddleware::class);
+    }
 
 }, [SecurityHeadersMiddleware::class]);

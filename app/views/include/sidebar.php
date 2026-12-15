@@ -8,12 +8,18 @@ $navigationByRole = [
         ['label' => 'Consultations', 'href' => '/consultations'],
         ['label' => 'Factures', 'href' => '/factures'],
         ['label' => 'Utilisateurs', 'href' => '/utilisateurs'],
+        ['label' => 'Animaux', 'href' => '/animaux'],
+        ['label' => 'Propriétaires', 'href' => '/proprietaires'],
+        ['label' => 'Vétérinaires', 'href' => '/veterinaires'],
     ],
     'Gestionnaire' => [
         ['label' => 'Accueil', 'href' => '/accueil'],
         ['label' => 'Réservations', 'href' => '/reservations'],
         ['label' => 'Consultations', 'href' => '/consultations'],
         ['label' => 'Factures', 'href' => '/factures'],
+        ['label' => 'Animaux', 'href' => '/animaux'],
+        ['label' => 'Propriétaires', 'href' => '/proprietaires'],
+        ['label' => 'Vétérinaires', 'href' => '/veterinaires'],
     ],
     'Utilisateur' => [
         ['label' => 'Accueil', 'href' => '/accueil'],
