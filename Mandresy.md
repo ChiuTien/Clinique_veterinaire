@@ -86,7 +86,7 @@ Notre prochaine etape est de refactoriser les routes pour corrsepondre a ca,
                 - animal : - animal_id
                            - animal_nom
                            - animal_categorie
-                           - proprietaire_id
+                -  
                 - veterinaire : 
                             - id
                             - veterinaire_nom
@@ -105,7 +105,3 @@ Notre prochaine etape est de refactoriser les routes pour corrsepondre a ca,
 - creation de page de consultation , liste 
 - crud de consultation 
 - crud animal ... veterinaire ...
-
-## Fonctionnalite 2 : gestion des rendez-vous 
-- creation de table : 
-          - 
