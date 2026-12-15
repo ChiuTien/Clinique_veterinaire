@@ -38,28 +38,6 @@ class ConsultationModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getAnimals(): array
-    {
-        $sql = "
-            SELECT animal_id, animal_nom, animal_categorie
-            FROM animal
-            ORDER BY animal_nom
-        ";
-
-        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function getVeterinaires(): array
-    {
-        $sql = "
-            SELECT id, veterinaire_nom
-            FROM veterinaire
-            ORDER BY veterinaire_nom
-        ";
-
-        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-    }
-
     public function getById(int $id): ?array
     {
         $sql = "

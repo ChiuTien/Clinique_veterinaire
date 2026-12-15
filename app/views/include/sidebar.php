@@ -6,7 +6,6 @@ $navigationByRole = [
         ['label' => 'Dashboard', 'href' => '/dashboard'],
         ['label' => 'Réservations', 'href' => '/reservations'],
         ['label' => 'Consultations', 'href' => '/consultations'],
-        ['label' => 'Factures', 'href' => '/factures'],
         ['label' => 'Utilisateurs', 'href' => '/utilisateurs'],
         ['label' => 'Animaux', 'href' => '/animaux'],
         ['label' => 'Propriétaires', 'href' => '/proprietaires'],
@@ -16,7 +15,6 @@ $navigationByRole = [
         ['label' => 'Accueil', 'href' => '/accueil'],
         ['label' => 'Réservations', 'href' => '/reservations'],
         ['label' => 'Consultations', 'href' => '/consultations'],
-        ['label' => 'Factures', 'href' => '/factures'],
         ['label' => 'Utilisateurs', 'href' => '/utilisateurs'],
         ['label' => 'Animaux', 'href' => '/animaux'],
         ['label' => 'Propriétaires', 'href' => '/proprietaires'],
@@ -26,7 +24,6 @@ $navigationByRole = [
         ['label' => 'Accueil', 'href' => '/accueil'],
         ['label' => 'Mes réservations', 'href' => '/reservations'],
         ['label' => 'Mes animaux', 'href' => '/mes-animaux'],
-        ['label' => 'Mes factures', 'href' => '/factures'],
     ],
 ];
 

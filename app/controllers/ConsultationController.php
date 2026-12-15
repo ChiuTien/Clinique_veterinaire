@@ -51,7 +51,7 @@ class ConsultationController
         $data = $this->validerDonnees($date, $veterinaireId, $animalId, $motif);
 
         if (!$this->consultationModel->create($data)) {
-            throw new RuntimeException('Impossible d’enregistrer la consultation.');
+            throw new RuntimeException('Impossible d’enregistrer la consultation.', 500);
         }
     }
 
@@ -62,7 +62,7 @@ class ConsultationController
         $data = $this->validerDonnees($date, $veterinaireId, $animalId, $motif);
 
         if (!$this->consultationModel->update($id, $data)) {
-            throw new RuntimeException('Impossible de modifier la consultation.');
+            throw new RuntimeException('Impossible de modifier la consultation.', 500);
         }
     }
 
@@ -72,7 +72,7 @@ class ConsultationController
         $this->detailController($id);
 
         if (!$this->consultationModel->delete($id)) {
-            throw new RuntimeException('Impossible de supprimer la consultation.');
+            throw new RuntimeException('Impossible de supprimer la consultation.', 500);
         }
     }
 

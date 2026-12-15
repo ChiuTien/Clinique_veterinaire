@@ -1,10 +1,12 @@
 <?php
 
 use app\controllers\authentification\AuthController;
+use app\controllers\AnimalController;
 use app\controllers\ConsultationController;
 use app\controllers\WorkflowController;
 use app\controllers\UtilisateurAdminController;
-use app\controllers\CatalogueController;
+use app\controllers\ProprietaireController;
+use app\controllers\VeterinaireController;
 use app\exceptions\WorkflowException;
 
 use app\middlewares\SecurityHeadersMiddleware;
@@ -26,6 +28,7 @@ use flight\net\Router;
 
 $router->group('', function(Router $router) use ($app) {
 
+    // Pages publiques et authentification
 	$router->get('/accueil' , function() use ($app){
 		$app->render('visiteur/accueil');
 	});
@@ -132,6 +135,7 @@ $router->group('', function(Router $router) use ($app) {
 
     })->addMiddleware(CliniqueMiddleware::class);
 
+    // Tableau de bord et gestion des comptes
     $router->get('/dashboard', function() use ($app) {
         $from = $_GET['from'] ?? date('Y-m-01');
         $to = $_GET['to'] ?? date('Y-m-d');
@@ -146,11 +150,10 @@ $router->group('', function(Router $router) use ($app) {
             Flight::response()->status(400);
             $app->render('Dashboard', [
                 'dashboard' => ['stats' => [
-                    'revenue_centimes' => 0,
                     'reservations_today' => 0,
                     'reservations_pending' => 0,
                     'consultations' => 0,
-                    'invoices_pending' => 0,
+                    'reservations_period' => 0,
                 ], 'monthly' => [], 'reservations' => []],
                 'from' => date('Y-m-01'),
                 'to' => date('Y-m-d'),
@@ -158,15 +161,6 @@ $router->group('', function(Router $router) use ($app) {
             ]);
         }
     })->addMiddleware(AdministrateurMiddleware::class);
-
-    $router->get('/gestionnaire', function() use ($app) {
-        $app->redirect('/reservations');
-    })->addMiddleware(ConsultationMiddleware::class);
-
-
-    $router->get('/utilisateur', function() use ($app) {
-        $app->redirect('/reservations');
-    })->addMiddleware(UtilisateurMiddleware::class);
 
     $router->get('/utilisateurs', function() use ($app) {
         $controller = new UtilisateurAdminController();
@@ -225,7 +219,7 @@ $router->group('', function(Router $router) use ($app) {
         }
     })->addMiddleware(GestionnaireMiddleware::class);
 
-    // Liste des consultations
+    // CRUD des consultations
     $router->get('/consultations', function() use ($app) {
 
         $controller = new ConsultationController();
@@ -392,6 +386,7 @@ $router->group('', function(Router $router) use ($app) {
 
     })->addMiddleware(ConsultationMiddleware::class);
 
+    // Réservations et animaux des utilisateurs
     $router->get('/reservations', function() use ($app) {
         $controller = new WorkflowController();
         $app->render('reservation/Liste', [
@@ -572,138 +567,33 @@ $router->group('', function(Router $router) use ($app) {
         }
     })->addMiddleware(CliniqueMiddleware::class);
 
-    $router->get('/reservations/@id/consultation', function($id) use ($app) {
-        $controller = new WorkflowController();
-        $app->render('consultation/DepuisReservation', [
-            'reservation' => $controller->reservation($id),
-            'csrf' => CsrfToken::value(),
-        ]);
-    })->addMiddleware(ConsultationMiddleware::class);
+    // CRUD des animaux, propriétaires et vétérinaires
+    $catalogueControllers = [
+        'animaux' => AnimalController::class,
+        'proprietaires' => ProprietaireController::class,
+        'veterinaires' => VeterinaireController::class,
+    ];
 
-    $router->post('/reservations/@id/consultation', function($id) use ($app) {
-        $controller = new WorkflowController();
-        try {
-            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-            $data = Flight::request()->data;
-            $consultationId = $controller->enregistrerConsultation(
-                $id,
-                $data['diagnostic'] ?? null,
-                $data['notes'] ?? ''
-            );
-            $app->redirect('/consultations/' . $consultationId . '/suivi');
-        } catch (InvalidArgumentException | WorkflowException $e) {
-            Flight::response()->status($e->getCode() ?: 400);
-            $app->render('consultation/DepuisReservation', [
-                'reservation' => $controller->reservation($id),
-                'csrf' => CsrfToken::value(),
-                'erreur' => $e->getMessage(),
-            ]);
-        }
-    })->addMiddleware(ConsultationMiddleware::class);
-
-    $router->get('/consultations/@id/suivi', function($id) use ($app) {
-        $app->render('consultation/Suivi', [
-            'consultation' => (new WorkflowController())->consultation($id),
-            'csrf' => CsrfToken::value(),
-        ]);
-    })->addMiddleware(ConsultationMiddleware::class);
-
-    $router->post('/consultations/@id/traitements', function($id) use ($app) {
-        $controller = new WorkflowController();
-        try {
-            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-            $data = Flight::request()->data;
-            $controller->ajouterTraitement(
-                $id,
-                $data['description'] ?? null,
-                $data['prix'] ?? null
-            );
-            $app->redirect('/consultations/' . (int) $id . '/suivi');
-        } catch (InvalidArgumentException | WorkflowException $e) {
-            Flight::response()->status($e->getCode() ?: 400);
-            $app->render('consultation/Suivi', [
-                'consultation' => $controller->consultation($id),
-                'csrf' => CsrfToken::value(),
-                'erreur' => $e->getMessage(),
-            ]);
-        }
-    })->addMiddleware(ConsultationMiddleware::class);
-
-    $router->post('/consultations/@id/facture', function($id) use ($app) {
-        try {
-            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-            $invoiceId = (new WorkflowController())->creerFacture($id);
-            $app->redirect('/factures/' . $invoiceId);
-        } catch (InvalidArgumentException | WorkflowException $e) {
-            Flight::response()->status($e->getCode() ?: 400);
-            $controller = new WorkflowController();
-            $app->render('consultation/Suivi', [
-                'consultation' => $controller->consultation($id),
-                'csrf' => CsrfToken::value(),
-                'erreur' => $e->getMessage(),
-            ]);
-        }
-    })->addMiddleware(ConsultationMiddleware::class);
-
-    $router->get('/factures', function() use ($app) {
-        $controller = new WorkflowController();
-        $app->render('facture/Liste', [
-            'factures' => $controller->factures(),
-            'isStaff' => $controller->estPersonnel(),
-        ]);
-    })->addMiddleware(CliniqueMiddleware::class);
-
-    $router->get('/factures/@id', function($id) use ($app) {
-        $controller = new WorkflowController();
-        $app->render('facture/Detail', [
-            'facture' => $controller->facture($id),
-            'isStaff' => $controller->estPersonnel(),
-            'csrf' => CsrfToken::value(),
-        ]);
-    })->addMiddleware(CliniqueMiddleware::class);
-
-    $router->post('/factures/@id/confirmer-paiement', function($id) use ($app) {
-        try {
-            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-            $data = Flight::request()->data;
-            (new WorkflowController())->confirmerPaiement(
-                $id,
-                $data['mode'] ?? null,
-                $data['reference'] ?? ''
-            );
-            $app->redirect('/factures/' . (int) $id . '?succes=paiement');
-        } catch (InvalidArgumentException | WorkflowException $e) {
-            Flight::response()->status($e->getCode() ?: 400);
-            $controller = new WorkflowController();
-            $app->render('facture/Detail', [
-                'facture' => $controller->facture($id),
-                'isStaff' => $controller->estPersonnel(),
-                'csrf' => CsrfToken::value(),
-                'erreur' => $e->getMessage(),
-            ]);
-        }
-    })->addMiddleware(ConsultationMiddleware::class);
-
-    foreach (['animaux', 'proprietaires', 'veterinaires'] as $type) {
-        $router->get('/' . $type, function() use ($app, $type) {
+    foreach ($catalogueControllers as $type => $controllerClass) {
+        $router->get('/' . $type, function() use ($app, $type, $controllerClass) {
             $app->render('catalogue/Liste', array_merge(
-                (new CatalogueController())->page($type),
+                (new $controllerClass())->pageController(null, true),
                 ['csrf' => CsrfToken::value(), 'succes' => isset($_GET['succes'])]
             ));
         })->addMiddleware(ConsultationMiddleware::class);
 
-        $router->get('/' . $type . '/create', function() use ($app, $type) {
+        $router->get('/' . $type . '/create', function() use ($app, $controllerClass) {
             $app->render('catalogue/Form', array_merge(
-                (new CatalogueController())->page($type),
+                (new $controllerClass())->pageController(),
                 ['csrf' => CsrfToken::value()]
             ));
         })->addMiddleware(ConsultationMiddleware::class);
 
-        $router->post('/' . $type, function() use ($app, $type) {
-            $controller = new CatalogueController();
+        $router->post('/' . $type, function() use ($app, $type, $controllerClass) {
+            $controller = new $controllerClass();
             try {
                 CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-                $controller->enregistrer($type, Flight::request()->data->getData());
+                $controller->enregistrerController(Flight::request()->data->getData());
                 $app->redirect('/' . $type . '?succes=1');
             } catch (InvalidArgumentException | RuntimeException $e) {
                 $status = $e instanceof \PDOException ? 500 : ($e->getCode() ?: 400);
@@ -711,7 +601,7 @@ $router->group('', function(Router $router) use ($app) {
                     error_log($e->getMessage());
                 }
                 Flight::response()->status($status);
-                $data = $controller->page($type);
+                $data = $controller->pageController();
                 $app->render('catalogue/Form', array_merge($data, [
                     'csrf' => CsrfToken::value(),
                     'erreur' => $e instanceof \PDOException
@@ -721,18 +611,18 @@ $router->group('', function(Router $router) use ($app) {
             }
         })->addMiddleware(ConsultationMiddleware::class);
 
-        $router->get('/' . $type . '/@id/edit', function($id) use ($app, $type) {
+        $router->get('/' . $type . '/@id/edit', function($id) use ($app, $controllerClass) {
             $app->render('catalogue/Form', array_merge(
-                (new CatalogueController())->page($type, $id),
+                (new $controllerClass())->pageController($id),
                 ['csrf' => CsrfToken::value()]
             ));
         })->addMiddleware(ConsultationMiddleware::class);
 
-        $router->post('/' . $type . '/@id', function($id) use ($app, $type) {
-            $controller = new CatalogueController();
+        $router->post('/' . $type . '/@id', function($id) use ($app, $type, $controllerClass) {
+            $controller = new $controllerClass();
             try {
                 CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-                $controller->enregistrer($type, Flight::request()->data->getData(), $id);
+                $controller->enregistrerController(Flight::request()->data->getData(), $id);
                 $app->redirect('/' . $type . '?succes=1');
             } catch (InvalidArgumentException | RuntimeException $e) {
                 $status = $e instanceof \PDOException ? 500 : ($e->getCode() ?: 400);
@@ -740,7 +630,7 @@ $router->group('', function(Router $router) use ($app) {
                     error_log($e->getMessage());
                 }
                 Flight::response()->status($status);
-                $data = $controller->page($type, $id);
+                $data = $controller->pageController($id);
                 $app->render('catalogue/Form', array_merge($data, [
                     'csrf' => CsrfToken::value(),
                     'erreur' => $e instanceof \PDOException
@@ -750,10 +640,10 @@ $router->group('', function(Router $router) use ($app) {
             }
         })->addMiddleware(ConsultationMiddleware::class);
 
-        $router->post('/' . $type . '/@id/delete', function($id) use ($app, $type) {
+        $router->post('/' . $type . '/@id/delete', function($id) use ($app, $type, $controllerClass) {
             try {
                 CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-                (new CatalogueController())->supprimer($type, $id);
+                (new $controllerClass())->supprimerController($id);
                 $app->redirect('/' . $type . '?succes=1');
             } catch (InvalidArgumentException | RuntimeException $e) {
                 $status = $e instanceof \PDOException ? 409 : ($e->getCode() ?: 400);
@@ -762,7 +652,7 @@ $router->group('', function(Router $router) use ($app) {
                 }
                 Flight::response()->status($status);
                 $app->render('catalogue/Liste', array_merge(
-                    (new CatalogueController())->page($type),
+                    (new $controllerClass())->pageController(null, true),
                     [
                         'csrf' => CsrfToken::value(),
                         'erreur' => $e instanceof \PDOException

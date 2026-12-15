@@ -23,6 +23,33 @@ class AnimalController
         return $this->animalModel->getAll();
     }
 
+    public function pageController($id = null, bool $includeRecords = false): array
+    {
+        return [
+            'type' => 'animaux',
+            'title' => 'Animaux',
+            'singular' => 'animal',
+            'records' => $includeRecords ? $this->listeController() : [],
+            'item' => $id === null ? null : $this->detailController($id),
+            'recordId' => $id === null ? null : (int) $id,
+            'proprietaires' => $includeRecords ? [] : $this->proprietaireModel->getAll(),
+        ];
+    }
+
+    public function enregistrerController(array $data, $id = null): void
+    {
+        $nom = $data['animal_nom'] ?? null;
+        $categorie = $data['animal_categorie'] ?? null;
+        $proprietaireId = $data['proprietaire_id'] ?? null;
+
+        if ($id === null) {
+            $this->ajouterController($nom, $categorie, $proprietaireId);
+            return;
+        }
+
+        $this->modifierController($id, $nom, $categorie, $proprietaireId);
+    }
+
     public function detailController($id): array
     {
         $id = $this->validerIdentifiant($id, 'animal');
@@ -40,7 +67,7 @@ class AnimalController
         $data = $this->validerDonnees($nom, $categorie, $proprietaireId);
 
         if (!$this->animalModel->create($data)) {
-            throw new RuntimeException('Impossible d’enregistrer l’animal.');
+            throw new RuntimeException('Impossible d’enregistrer l’animal.', 500);
         }
     }
 
@@ -51,7 +78,7 @@ class AnimalController
         $data = $this->validerDonnees($nom, $categorie, $proprietaireId);
 
         if (!$this->animalModel->update($id, $data)) {
-            throw new RuntimeException('Impossible de modifier l’animal.');
+            throw new RuntimeException('Impossible de modifier l’animal.', 500);
         }
     }
 
@@ -61,7 +88,7 @@ class AnimalController
         $this->detailController($id);
 
         if (!$this->animalModel->delete($id)) {
-            throw new RuntimeException('Impossible de supprimer l’animal.');
+            throw new RuntimeException('Impossible de supprimer l’animal.', 500);
         }
     }
 

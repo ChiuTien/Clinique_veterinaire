@@ -2,9 +2,9 @@
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $stats = $dashboard['stats'];
 $monthly = $dashboard['monthly'];
-$maxRevenue = max(array_map(
-    static fn(array $month): int => (int) $month['revenue_centimes'],
-    $monthly ?: [['revenue_centimes' => 0]]
+$maxReservations = max(array_map(
+    static fn(array $month): int => (int) $month['reservation_count'],
+    $monthly ?: [['reservation_count' => 0]]
 ));
 $statusLabels = [
     'en_attente' => 'En attente',
@@ -26,7 +26,10 @@ $statusLabels = [
 <?php include __DIR__ . '/include/sidebar.php'; ?>
 <main class="page-wrap">
     <header class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div><h1>Tableau de bord</h1><p>Activité réelle de la clinique sur la période choisie.</p></div>
+        <div>
+            <h1>Tableau de bord</h1>
+            <p>Activité de la clinique sur la période choisie.</p>
+        </div>
         <a class="btn btn-outline-clinic" href="/utilisateurs">Gérer les utilisateurs</a>
     </header>
 
@@ -45,9 +48,9 @@ $statusLabels = [
 
     <section class="row g-3 mb-4" aria-label="Indicateurs">
         <article class="col-12 col-sm-6 col-xl-3"><div class="clinic-card p-3 h-100">
-            <h2 class="h6">Règlements confirmés</h2>
-            <p class="fs-3 fw-bold mb-0"><?= number_format(((int) $stats['revenue_centimes']) / 100, 2, ',', ' ') ?> €</p>
-            <small class="text-muted-clinic">sur la période</small>
+            <h2 class="h6">Réservations sur la période</h2>
+            <p class="fs-3 fw-bold mb-0"><?= (int) $stats['reservations_period'] ?></p>
+            <small class="text-muted-clinic">du <?= $escape($from) ?> au <?= $escape($to) ?></small>
         </div></article>
         <article class="col-12 col-sm-6 col-xl-3"><div class="clinic-card p-3 h-100">
             <h2 class="h6">Rendez-vous aujourd'hui</h2>
@@ -60,25 +63,25 @@ $statusLabels = [
             <a href="/reservations">Confirmer les rendez-vous</a>
         </div></article>
         <article class="col-12 col-sm-6 col-xl-3"><div class="clinic-card p-3 h-100">
-            <h2 class="h6">Consultations / factures impayées</h2>
-            <p class="fs-3 fw-bold mb-0"><?= (int) $stats['consultations'] ?> / <?= (int) $stats['invoices_pending'] ?></p>
-            <a href="/factures">Gérer les factures</a>
+            <h2 class="h6">Consultations sur la période</h2>
+            <p class="fs-3 fw-bold mb-0"><?= (int) $stats['consultations'] ?></p>
+            <a href="/consultations">Voir les consultations</a>
         </div></article>
     </section>
 
     <section class="clinic-card p-4 mb-4">
-        <h2 class="h4">Évolution des règlements par mois</h2>
+        <h2 class="h4">Réservations par mois</h2>
         <?php if (empty($monthly)): ?>
-            <p class="text-muted-clinic">Aucune facture sur cette période.</p>
+            <p class="text-muted-clinic">Aucune réservation sur cette période.</p>
         <?php else: ?>
             <div class="d-flex align-items-end gap-3 overflow-auto">
                 <?php foreach ($monthly as $month): ?>
-                    <?php $value = (int) $month['revenue_centimes']; ?>
+                    <?php $value = (int) $month['reservation_count']; ?>
                     <div class="text-center flex-grow-1">
-                        <progress class="w-100" max="<?= max(1, $maxRevenue) ?>" value="<?= $value ?>"
-                                  aria-label="<?= $escape($month['period']) ?> : <?= number_format($value / 100, 2, ',', ' ') ?> euros"></progress>
+                        <progress class="w-100" max="<?= max(1, $maxReservations) ?>" value="<?= $value ?>"
+                                  aria-label="<?= $escape($month['period']) ?> : <?= $value ?> réservation(s)"></progress>
                         <small class="d-block mt-2"><?= $escape($month['period']) ?></small>
-                        <small><?= number_format($value / 100, 0, ',', ' ') ?> €</small>
+                        <small><?= $value ?> réservation(s)</small>
                     </div>
                 <?php endforeach; ?>
             </div>

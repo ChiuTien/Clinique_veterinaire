@@ -20,6 +20,33 @@ class ProprietaireController
         return $this->proprietaireModel->getAll();
     }
 
+    public function pageController($id = null, bool $includeRecords = false): array
+    {
+        return [
+            'type' => 'proprietaires',
+            'title' => 'Propriétaires',
+            'singular' => 'propriétaire',
+            'records' => $includeRecords ? $this->listeController() : [],
+            'item' => $id === null ? null : $this->detailController($id),
+            'recordId' => $id === null ? null : (int) $id,
+            'proprietaires' => [],
+        ];
+    }
+
+    public function enregistrerController(array $data, $id = null): void
+    {
+        $nom = $data['proprietaire_nom'] ?? null;
+        $adresse = $data['proprietaire_adresse'] ?? '';
+        $telephone = $data['proprietaire_telephone'] ?? '';
+
+        if ($id === null) {
+            $this->ajouterController($nom, $adresse, $telephone);
+            return;
+        }
+
+        $this->modifierController($id, $nom, $adresse, $telephone);
+    }
+
     public function detailController($id): array
     {
         $id = $this->validerIdentifiant($id);
@@ -37,7 +64,7 @@ class ProprietaireController
         $data = $this->validerDonnees($nom, $adresse, $telephone);
 
         if (!$this->proprietaireModel->create($data)) {
-            throw new RuntimeException('Impossible d’enregistrer le propriétaire.');
+            throw new RuntimeException('Impossible d’enregistrer le propriétaire.', 500);
         }
     }
 
@@ -48,7 +75,7 @@ class ProprietaireController
         $data = $this->validerDonnees($nom, $adresse, $telephone);
 
         if (!$this->proprietaireModel->update($id, $data)) {
-            throw new RuntimeException('Impossible de modifier le propriétaire.');
+            throw new RuntimeException('Impossible de modifier le propriétaire.', 500);
         }
     }
 
@@ -58,7 +85,7 @@ class ProprietaireController
         $this->detailController($id);
 
         if (!$this->proprietaireModel->delete($id)) {
-            throw new RuntimeException('Impossible de supprimer le propriétaire.');
+            throw new RuntimeException('Impossible de supprimer le propriétaire.', 500);
         }
     }
 

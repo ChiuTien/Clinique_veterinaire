@@ -14,7 +14,6 @@ composer start
 Ouvrir ensuite <http://localhost:8000>. Le serveur web doit exposer le dossier `public/`.
 Le chemin de la base se configure dans `app/config/config.php` (`database.file_path`).
 
-La base `app/database/base.db` fournie avec le dépôt a déjà reçu le schéma du parcours métier.
 Pour créer une base vide :
 
 ```bash
@@ -26,6 +25,8 @@ Pour mettre à niveau une base plus ancienne, sauvegarder d'abord le fichier SQL
 une seule fois `sqlite3 app/database/base.db < app/database/SQL/migration/migration.sql`.
 Pour autoriser les demandes de rendez-vous sans compte sur une base déjà migrée, exécuter ensuite
 une seule fois `sqlite3 app/database/base.db < app/database/SQL/migration/migration_reservation_visiteur.sql`.
+Ces scripts ne suppriment pas les anciennes tables de suivi médical ou de facturation d'une base
+déjà migrée : leurs données restent intactes, mais l'application ne les utilise plus.
 
 ### Premier compte administrateur
 
@@ -45,20 +46,16 @@ sessions existantes sont conservées.
 
 1. Un utilisateur peut choisir un animal de son dossier pour demander un rendez-vous. Un visiteur
    sans compte peut aussi réserver en indiquant ses coordonnées et celles de son animal.
-2. Un administrateur ou gestionnaire confirme ou refuse la réservation.
-3. Après confirmation, le personnel enregistre le diagnostic et les recommandations.
-4. Le personnel ajoute les actes et tarifs, puis génère la facture.
-5. Après réception et vérification du règlement, le personnel confirme manuellement le paiement.
-   Cela enregistre le mode et une référence facultative ; aucun débit en ligne n'est effectué.
-6. Le client voit ses réservations et ses factures, mais pas les dossiers des autres clients.
+2. Un administrateur ou gestionnaire confirme ou annule la réservation.
+3. Les utilisateurs consultent leurs réservations ; le personnel consulte et gère les demandes.
+4. Les consultations sont gérées séparément des réservations par leurs formulaires CRUD.
 
-Les montants sont enregistrés en centimes. Une facture reprend les traitements présents au moment
-de sa création ; ceux-ci ne peuvent plus être modifiés ensuite. Les formulaires authentifiés
-utilisent un jeton CSRF et les changements de données sont protégés par rôle.
+Les formulaires authentifiés utilisent un jeton CSRF et les changements de données sont protégés
+par rôle.
 
 ## Rôles
 
 - **Administrateur** : accès à toutes les routes, tableau de bord, gestion des comptes et des rôles.
-- **Gestionnaire** : réservations, consultations, facturation, catalogues et gestion/suppression des comptes utilisateur. La modification des rôles reste réservée à l'administrateur.
-- **Utilisateur** : ses animaux, réservations et factures personnelles.
+- **Gestionnaire** : réservations, consultations, catalogues et gestion/suppression des comptes utilisateur. La modification des rôles reste réservée à l'administrateur.
+- **Utilisateur** : ses animaux et réservations.
 - **Visiteur** : peut envoyer une demande de rendez-vous sans compte ; il ne peut pas consulter les réservations.

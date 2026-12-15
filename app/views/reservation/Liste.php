@@ -11,7 +11,6 @@ $messages = [
     'reservation' => 'Votre demande de réservation a été envoyée.',
     'annulation' => 'La réservation a été annulée.',
     'confirmation' => 'La réservation est confirmée.',
-    'consultation' => 'La consultation a été enregistrée.',
 ];
 ?>
 <!DOCTYPE html>
@@ -29,7 +28,7 @@ $messages = [
     <header class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h1>Réservations</h1>
-            <p>Suivez les rendez-vous et leur avancement jusqu'à la consultation.</p>
+            <p>Suivez les demandes de rendez-vous et leur statut.</p>
         </div>
         <?php if (!$isStaff): ?>
             <a class="btn btn-clinic" href="/reservations/create">Prendre rendez-vous</a>
@@ -48,11 +47,11 @@ $messages = [
             <table class="table table-clinic align-middle mb-0">
                 <thead><tr>
                     <th>Rendez-vous</th><th>Animal / propriétaire</th><th>Vétérinaire</th>
-                    <th>Motif</th><th>État</th><th>Parcours</th><th>Actions</th>
+                    <th>Motif</th><th>État</th><th>Actions</th>
                 </tr></thead>
                 <tbody>
                 <?php if (empty($reservations)): ?>
-                    <tr><td colspan="7" class="text-center p-4">Aucune réservation pour le moment.</td></tr>
+                    <tr><td colspan="6" class="text-center p-4">Aucune réservation pour le moment.</td></tr>
                 <?php else: foreach ($reservations as $reservation): ?>
                     <?php $id = (int) $reservation['reservation_id']; ?>
                     <tr>
@@ -64,17 +63,6 @@ $messages = [
                         <td><?= $escape($reservation['veterinaire_nom']) ?></td>
                         <td><?= $escape($reservation['motif']) ?></td>
                         <td><?= $escape($statuts[$reservation['statut']] ?? $reservation['statut']) ?></td>
-                        <td>
-                            <?php if (!empty($reservation['facture_id'])): ?>
-                                <a href="/factures/<?= (int) $reservation['facture_id'] ?>">Facture #<?= (int) $reservation['facture_id'] ?></a>
-                            <?php elseif (!empty($reservation['consultation_id'])): ?>
-                                <a href="/consultations/<?= (int) $reservation['consultation_id'] ?>/suivi">Traitements</a>
-                            <?php elseif ($reservation['statut'] === 'confirmee' && $isStaff): ?>
-                                <a href="/reservations/<?= $id ?>/consultation">Enregistrer la consultation</a>
-                            <?php else: ?>
-                                —
-                            <?php endif; ?>
-                        </td>
                         <td>
                             <?php if ($isStaff && in_array($reservation['statut'], ['en_attente', 'confirmee'], true)): ?>
                                 <?php if ($reservation['statut'] === 'en_attente'): ?>

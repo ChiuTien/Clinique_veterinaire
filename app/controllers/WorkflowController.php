@@ -47,18 +47,6 @@ class WorkflowController
         return $this->model->getAnimals((int) $this->utilisateur()['id']);
     }
 
-    public function reservation($id): array
-    {
-        $id = $this->identifiant($id, 'réservation');
-        foreach ($this->model->getReservations() as $reservation) {
-            if ((int) $reservation['reservation_id'] === $id) {
-                return $reservation;
-            }
-        }
-
-        throw new InvalidArgumentException('Réservation introuvable.', 404);
-    }
-
     public function optionsReservation(): array
     {
         $user = (new AuthService())->getUtilisateurConnecte();
@@ -169,83 +157,6 @@ class WorkflowController
         );
     }
 
-    public function consultation($id): array
-    {
-        $consultation = $this->model->getConsultation($this->identifiant($id, 'consultation'));
-        if ($consultation === null) {
-            throw new InvalidArgumentException('Consultation introuvable.', 404);
-        }
-
-        $consultation['traitements'] = $this->model->getTreatments((int) $consultation['consultation_id']);
-        return $consultation;
-    }
-
-    public function enregistrerConsultation($reservationId, $diagnostic, $notes): int
-    {
-        return $this->model->createConsultation(
-            $this->identifiant($reservationId, 'réservation'),
-            $this->texte($diagnostic, 'Diagnostic', 4000),
-            $this->texte($notes, 'Notes', 4000, true)
-        );
-    }
-
-    public function ajouterTraitement($consultationId, $description, $prix): void
-    {
-        if (!is_string($prix) || !is_numeric($prix)) {
-            throw new InvalidArgumentException('Montant de traitement invalide.', 400);
-        }
-        $amount = (float) $prix;
-        if (!is_finite($amount) || $amount < 0 || $amount > 1000000) {
-            throw new InvalidArgumentException('Le montant doit être compris entre 0 et 1 000 000 €.', 400);
-        }
-
-        $this->model->addTreatment(
-            $this->identifiant($consultationId, 'consultation'),
-            $this->texte($description, 'Traitement', 500),
-            (int) round($amount * 100)
-        );
-    }
-
-    public function creerFacture($consultationId): int
-    {
-        return $this->model->createInvoice($this->identifiant($consultationId, 'consultation'));
-    }
-
-    public function factures(): array
-    {
-        $user = $this->utilisateur();
-        return $this->model->getInvoices($this->estPersonnel() ? null : (int) $user['id']);
-    }
-
-    public function facture($id): array
-    {
-        $user = $this->utilisateur();
-        $invoice = $this->model->getInvoice(
-            $this->identifiant($id, 'facture'),
-            $this->estPersonnel() ? null : (int) $user['id']
-        );
-        if ($invoice === null) {
-            throw new InvalidArgumentException('Facture introuvable.', 404);
-        }
-
-        return $invoice;
-    }
-
-    public function confirmerPaiement($id, $mode, $reference): void
-    {
-        $modes = ['Espèces', 'Carte', 'Virement', 'Chèque'];
-        if (!is_string($mode) || !in_array($mode, $modes, true)) {
-            throw new InvalidArgumentException('Mode de règlement invalide.', 400);
-        }
-
-        $this->model->confirmerPaiement(
-            $this->identifiant($id, 'facture'),
-            (int) $this->utilisateur()['id'],
-            $mode,
-            $this->texte($reference, 'Référence', 100, true)
-        );
-    }
-
     public function dashboard($from, $to): array
     {
         $from = $this->date($from);
@@ -267,13 +178,13 @@ class WorkflowController
         return $id;
     }
 
-    private function texte($value, string $label, int $maxLength, bool $optional = false): string
+    private function texte($value, string $label, int $maxLength): string
     {
         if (!is_string($value)) {
             throw new InvalidArgumentException($label . ' invalide.', 400);
         }
         $value = trim($value);
-        if ((!$optional && $value === '') || strlen($value) > $maxLength) {
+        if ($value === '' || strlen($value) > $maxLength) {
             throw new InvalidArgumentException($label . ' invalide.', 400);
         }
 

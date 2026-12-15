@@ -2,7 +2,6 @@
 
 namespace app\controllers\authentification;
 
-use Flight;
 use InvalidArgumentException;
 use app\services\authentification\AuthService;
 class AuthController {
@@ -26,16 +25,7 @@ class AuthController {
             throw new InvalidArgumentException("Adresse email invalide",400);
         }
 
-        try {
-            $this->authService->inscrire($log,$mdp,$email);
-            $message = "Inscription réussie";
-        } catch (\Exception $e) {
-            throw $e;
-        }
-        Flight::response()->status(200);
-        Flight::response()->write($message);
-        Flight::response()->send();
-
+        $this->authService->inscrire($log,$mdp,$email);
     }
 
     public function loginController($log, $mdp): void {

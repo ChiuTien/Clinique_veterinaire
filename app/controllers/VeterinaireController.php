@@ -20,6 +20,31 @@ class VeterinaireController
         return $this->veterinaireModel->getAll();
     }
 
+    public function pageController($id = null, bool $includeRecords = false): array
+    {
+        return [
+            'type' => 'veterinaires',
+            'title' => 'Vétérinaires',
+            'singular' => 'vétérinaire',
+            'records' => $includeRecords ? $this->listeController() : [],
+            'item' => $id === null ? null : $this->detailController($id),
+            'recordId' => $id === null ? null : (int) $id,
+            'proprietaires' => [],
+        ];
+    }
+
+    public function enregistrerController(array $data, $id = null): void
+    {
+        $nom = $data['veterinaire_nom'] ?? null;
+
+        if ($id === null) {
+            $this->ajouterController($nom);
+            return;
+        }
+
+        $this->modifierController($id, $nom);
+    }
+
     public function detailController($id): array
     {
         $id = $this->validerIdentifiant($id);
@@ -37,7 +62,7 @@ class VeterinaireController
         $data = $this->validerDonnees($nom);
 
         if (!$this->veterinaireModel->create($data)) {
-            throw new RuntimeException('Impossible d’enregistrer le vétérinaire.');
+            throw new RuntimeException('Impossible d’enregistrer le vétérinaire.', 500);
         }
     }
 
@@ -48,7 +73,7 @@ class VeterinaireController
         $data = $this->validerDonnees($nom);
 
         if (!$this->veterinaireModel->update($id, $data)) {
-            throw new RuntimeException('Impossible de modifier le vétérinaire.');
+            throw new RuntimeException('Impossible de modifier le vétérinaire.', 500);
         }
     }
 
@@ -58,7 +83,7 @@ class VeterinaireController
         $this->detailController($id);
 
         if (!$this->veterinaireModel->delete($id)) {
-            throw new RuntimeException('Impossible de supprimer le vétérinaire.');
+            throw new RuntimeException('Impossible de supprimer le vétérinaire.', 500);
         }
     }
 

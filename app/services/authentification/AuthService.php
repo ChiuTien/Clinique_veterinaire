@@ -137,20 +137,15 @@ class AuthService {
         return password_hash($mdp , PASSWORD_DEFAULT);
     }
 
-    public function inscrire(string $login , string $mdp , string $email):string {
+    public function inscrire(string $login , string $mdp , string $email): void {
         if($login == null || $mdp == null || $email == null
         || trim($login) === "" || trim($mdp) === "" || trim($email) === ""){
             throw new InvalidArgumentException("Erreur lors de l'inscription",400);
         }
-        try {
-            $this->utilisateur->create($login,$this->hasherMotDePasse($mdp),$email);
-            return "Inscription réussie";   
-        } catch (\Exception $e) {
-            throw $e;
-        }
+        $this->utilisateur->create($login,$this->hasherMotDePasse($mdp),$email);
     }
 
-    public function reinitialiserMotDePasse(string $login, string $ancienMdp, string $nouveauMdp, string $email): string {
+    public function reinitialiserMotDePasse(string $login, string $ancienMdp, string $nouveauMdp, string $email): void {
         if($login == null || $ancienMdp == null || $nouveauMdp == null || $email == null
         || trim($login) === "" || trim($ancienMdp) === "" || trim($nouveauMdp) === "" || trim($email) === ""){
             throw new InvalidArgumentException("Erreur lors de la réinitialisation du mot de passe",400);
@@ -171,10 +166,16 @@ class AuthService {
         }
 
         try {
-            $this->utilisateur->updatePassword($login, $this->hasherMotDePasse($nouveauMdp));
-            return "Mot de passe réinitialisé avec succès";
+            $updated = $this->utilisateur->updatePassword(
+                $login,
+                $this->hasherMotDePasse($nouveauMdp)
+            );
         } catch (\Exception $e) {
-            throw new \RuntimeException("Erreur lors de la mise à jour du mot de passe", 500);
+            throw new \RuntimeException('Erreur lors de la mise à jour du mot de passe.', 500, $e);
+        }
+
+        if (!$updated) {
+            throw new \RuntimeException('Impossible de mettre à jour le mot de passe.', 500);
         }
     }
 }
