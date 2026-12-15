@@ -214,7 +214,8 @@ $router->group('', function(Router $router) use ($app) {
         $consultations = $controller->listeController();
 
         $app->render('consultation/ListeConsultation', [
-            'consultations' => $consultations
+            'consultations' => $consultations,
+            'csrf' => CsrfToken::value(),
         ]);
 
     })->addMiddleware(ConsultationMiddleware::class);
@@ -226,7 +227,9 @@ $router->group('', function(Router $router) use ($app) {
         $controller = new ConsultationController();
         $app->render(
             'consultation/FormConsultation',
-            $controller->optionsFormulaireController()
+            array_merge($controller->optionsFormulaireController(), [
+                'csrf' => CsrfToken::value(),
+            ])
         );
 
     })->addMiddleware(ConsultationMiddleware::class);
@@ -243,6 +246,7 @@ $router->group('', function(Router $router) use ($app) {
         ];
 
         try {
+            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
 
             $controller = new ConsultationController();
 
@@ -262,7 +266,7 @@ $router->group('', function(Router $router) use ($app) {
             $controller = new ConsultationController();
             $app->render('consultation/FormConsultation', array_merge(
                 $controller->optionsFormulaireController(),
-                ['erreur' => $e->getMessage(), 'consultation' => $donnees]
+                ['erreur' => $e->getMessage(), 'consultation' => $donnees, 'csrf' => CsrfToken::value()]
             ));
         }
 
@@ -299,7 +303,7 @@ $router->group('', function(Router $router) use ($app) {
             $consultation = $controller->detailController($id);
             $app->render('consultation/FormConsultation', array_merge(
                 $controller->optionsFormulaireController(),
-                ['consultation' => $consultation]
+                ['consultation' => $consultation, 'csrf' => CsrfToken::value()]
             ));
 
         } catch (Exception $e) {
@@ -323,6 +327,7 @@ $router->group('', function(Router $router) use ($app) {
         ];
 
         try {
+            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
 
             $controller = new ConsultationController();
 
@@ -342,7 +347,7 @@ $router->group('', function(Router $router) use ($app) {
             $controller = new ConsultationController();
             $app->render('consultation/FormConsultation', array_merge(
                 $controller->optionsFormulaireController(),
-                ['erreur' => $e->getMessage(), 'consultation' => $donnees]
+                ['erreur' => $e->getMessage(), 'consultation' => $donnees, 'csrf' => CsrfToken::value()]
             ));
         }
 
@@ -352,6 +357,7 @@ $router->group('', function(Router $router) use ($app) {
     $router->post('/consultations/@id/delete', function($id) use ($app) {
 
         try {
+            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
 
             $controller = new ConsultationController();
 

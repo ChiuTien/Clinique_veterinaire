@@ -90,6 +90,8 @@ $dsn = 'sqlite:' . $config['database']['file_path'];
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
 $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
 
+Flight::db()->exec('PRAGMA foreign_keys = ON');
+
 /**********************************************
  *         Third-Party Integrations           *
  **********************************************/
