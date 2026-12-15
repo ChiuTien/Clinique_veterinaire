@@ -64,7 +64,8 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                                 <td>
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <a href="/consultations/<?= $id ?>/edit" class="btn btn-sm btn-outline-clinic">Modifier</a>
-                                        <form class="d-inline" method="post" action="/consultations/<?= $id ?>/delete" onsubmit="return confirm('Supprimer cette consultation ?');">
+                                        <form class="d-inline" method="post" action="/consultations/<?= $id ?>/delete" data-confirm="Supprimer cette consultation ?">
+                                            <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
                                             <button type="submit" class="btn btn-sm btn-danger-clinic">Supprimer</button>
                                         </form>
                                     </div>

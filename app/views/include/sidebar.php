@@ -4,16 +4,28 @@ $navigationByRole = [
     'Administrateur' => [
         ['label' => 'Accueil', 'href' => '/accueil'],
         ['label' => 'Dashboard', 'href' => '/dashboard'],
+        ['label' => 'Réservations', 'href' => '/reservations'],
         ['label' => 'Consultations', 'href' => '/consultations'],
+        ['label' => 'Factures', 'href' => '/factures'],
+        ['label' => 'Utilisateurs', 'href' => '/utilisateurs'],
+        ['label' => 'Animaux', 'href' => '/animaux'],
+        ['label' => 'Propriétaires', 'href' => '/proprietaires'],
+        ['label' => 'Vétérinaires', 'href' => '/veterinaires'],
     ],
     'Gestionnaire' => [
         ['label' => 'Accueil', 'href' => '/accueil'],
-        ['label' => 'Gestionnaire', 'href' => '/gestionnaire'],
-        ['label' => 'Nouvelle consultation', 'href' => '/consultations/create'],
+        ['label' => 'Réservations', 'href' => '/reservations'],
+        ['label' => 'Consultations', 'href' => '/consultations'],
+        ['label' => 'Factures', 'href' => '/factures'],
+        ['label' => 'Animaux', 'href' => '/animaux'],
+        ['label' => 'Propriétaires', 'href' => '/proprietaires'],
+        ['label' => 'Vétérinaires', 'href' => '/veterinaires'],
     ],
     'Utilisateur' => [
         ['label' => 'Accueil', 'href' => '/accueil'],
-        ['label' => 'Mon espace', 'href' => '/utilisateur'],
+        ['label' => 'Mes réservations', 'href' => '/reservations'],
+        ['label' => 'Mes animaux', 'href' => '/mes-animaux'],
+        ['label' => 'Mes factures', 'href' => '/factures'],
     ],
 ];
 
@@ -47,6 +59,8 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     </nav>
 
     <form class="clinic-sidebar-logout" method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\app\utils\CsrfToken::value(), ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit">Déconnexion</button>
     </form>
 </aside>
+<script src="/assets/js/confirm.js" nonce="<?= htmlspecialchars((string) Flight::app()->get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
