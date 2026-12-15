@@ -45,6 +45,7 @@ $veterinaireSelectionne = $consultation['veterinaire_id'] ?? '';
                 ? '/consultations/' . (int)$consultation['consultation_id']
                 : '/consultations' ?>"
         >
+            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\app\utils\CsrfToken::value(), ENT_QUOTES, 'UTF-8') ?>">
             <div class="form-group mb-3">
                 <label class="form-label" for="animal_id">Animal</label>
 
