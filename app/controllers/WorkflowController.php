@@ -79,6 +79,24 @@ class WorkflowController
         $this->model->createAnimalForUser((int) $this->utilisateur()['id'], $nom, $categorie);
     }
 
+    public function modifierAnimal($id, $nom, $categorie): void
+    {
+        $this->model->updateAnimalForUser(
+            (int) $this->utilisateur()['id'],
+            $this->identifiant($id, 'animal'),
+            $this->texte($nom, 'Nom de l’animal', 100),
+            $this->texte($categorie, 'Catégorie', 60)
+        );
+    }
+
+    public function supprimerAnimal($id): void
+    {
+        $this->model->deleteAnimalForUser(
+            (int) $this->utilisateur()['id'],
+            $this->identifiant($id, 'animal')
+        );
+    }
+
     public function ajouterReservation($animalId, $veterinaireId, $date, $motif): void
     {
         $animalId = $this->identifiant($animalId, 'animal');

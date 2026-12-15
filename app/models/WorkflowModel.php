@@ -58,57 +58,6 @@ class WorkflowModel
                     throw new WorkflowException('Compte utilisateur introuvable.');
                 }
 
-                public function updateAnimalForUser(
-                    int $utilisateurId,
-                    int $animalId,
-                    string $nom,
-                    string $categorie
-                ): void {
-                    $stmt = $this->db->prepare(
-                        'UPDATE animal
-                         SET animal_nom = :nom, animal_categorie = :categorie
-                         WHERE animal_id = :animal_id
-                           AND proprietaire_id IN (
-                               SELECT proprietaire_id FROM proprietaire WHERE utilisateur_id = :utilisateur_id
-                           )'
-                    );
-                    $stmt->execute([
-                        'nom' => $nom,
-                        'categorie' => $categorie,
-                        'animal_id' => $animalId,
-                        'utilisateur_id' => $utilisateurId,
-                    ]);
-                    if ($stmt->rowCount() !== 1) {
-                        throw new WorkflowException('Animal introuvable ou non autorisé.', 404);
-                    }
-                }
-
-                public function deleteAnimalForUser(int $utilisateurId, int $animalId): void
-                {
-                    $stmt = $this->db->prepare(
-                        'SELECT COUNT(*) FROM reservation r
-                         JOIN animal a ON a.animal_id = r.animal_id
-                         JOIN proprietaire p ON p.proprietaire_id = a.proprietaire_id
-                         WHERE a.animal_id = :animal_id AND p.utilisateur_id = :utilisateur_id'
-                    );
-                    $stmt->execute(['animal_id' => $animalId, 'utilisateur_id' => $utilisateurId]);
-                    if ((int) $stmt->fetchColumn() > 0) {
-                        throw new WorkflowException('Cet animal est lié à une réservation et ne peut pas être supprimé.', 409);
-                    }
-
-                    $stmt = $this->db->prepare(
-                        'DELETE FROM animal
-                         WHERE animal_id = :animal_id
-                           AND proprietaire_id IN (
-                               SELECT proprietaire_id FROM proprietaire WHERE utilisateur_id = :utilisateur_id
-                           )'
-                    );
-                    $stmt->execute(['animal_id' => $animalId, 'utilisateur_id' => $utilisateurId]);
-                    if ($stmt->rowCount() !== 1) {
-                        throw new WorkflowException('Animal introuvable ou non autorisé.', 404);
-                    }
-                }
-
                 $stmt = $this->db->prepare(
                     'INSERT INTO proprietaire (proprietaire_nom, utilisateur_id)
                      VALUES (:nom, :utilisateur_id)'
@@ -135,6 +84,57 @@ class WorkflowModel
                 $this->db->rollBack();
             }
             throw $e;
+        }
+    }
+
+    public function updateAnimalForUser(
+        int $utilisateurId,
+        int $animalId,
+        string $nom,
+        string $categorie
+    ): void {
+        $stmt = $this->db->prepare(
+            'UPDATE animal
+             SET animal_nom = :nom, animal_categorie = :categorie
+             WHERE animal_id = :animal_id
+               AND proprietaire_id IN (
+                   SELECT proprietaire_id FROM proprietaire WHERE utilisateur_id = :utilisateur_id
+               )'
+        );
+        $stmt->execute([
+            'nom' => $nom,
+            'categorie' => $categorie,
+            'animal_id' => $animalId,
+            'utilisateur_id' => $utilisateurId,
+        ]);
+        if ($stmt->rowCount() !== 1) {
+            throw new WorkflowException('Animal introuvable ou non autorisé.', 404);
+        }
+    }
+
+    public function deleteAnimalForUser(int $utilisateurId, int $animalId): void
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM reservation r
+             JOIN animal a ON a.animal_id = r.animal_id
+             JOIN proprietaire p ON p.proprietaire_id = a.proprietaire_id
+             WHERE a.animal_id = :animal_id AND p.utilisateur_id = :utilisateur_id'
+        );
+        $stmt->execute(['animal_id' => $animalId, 'utilisateur_id' => $utilisateurId]);
+        if ((int) $stmt->fetchColumn() > 0) {
+            throw new WorkflowException('Cet animal est lié à une réservation et ne peut pas être supprimé.', 409);
+        }
+
+        $stmt = $this->db->prepare(
+            'DELETE FROM animal
+             WHERE animal_id = :animal_id
+               AND proprietaire_id IN (
+                   SELECT proprietaire_id FROM proprietaire WHERE utilisateur_id = :utilisateur_id
+               )'
+        );
+        $stmt->execute(['animal_id' => $animalId, 'utilisateur_id' => $utilisateurId]);
+        if ($stmt->rowCount() !== 1) {
+            throw new WorkflowException('Animal introuvable ou non autorisé.', 404);
         }
     }
 

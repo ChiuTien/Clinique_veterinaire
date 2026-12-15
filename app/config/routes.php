@@ -439,6 +439,39 @@ $router->group('', function(Router $router) use ($app) {
         }
     })->addMiddleware(UtilisateurMiddleware::class);
 
+    $router->post('/mes-animaux/@id', function($id) use ($app) {
+        $controller = new WorkflowController();
+        try {
+            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
+            $data = Flight::request()->data;
+            $controller->modifierAnimal($id, $data['nom'] ?? null, $data['categorie'] ?? null);
+            $app->redirect('/mes-animaux?succes=1');
+        } catch (InvalidArgumentException | WorkflowException $e) {
+            Flight::response()->status($e->getCode() ?: 400);
+            $app->render('reservation/Animaux', [
+                'animaux' => $controller->mesAnimaux(),
+                'csrf' => CsrfToken::value(),
+                'erreur' => $e->getMessage(),
+            ]);
+        }
+    })->addMiddleware(UtilisateurMiddleware::class);
+
+    $router->post('/mes-animaux/@id/delete', function($id) use ($app) {
+        $controller = new WorkflowController();
+        try {
+            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
+            $controller->supprimerAnimal($id);
+            $app->redirect('/mes-animaux?succes=1');
+        } catch (InvalidArgumentException | WorkflowException $e) {
+            Flight::response()->status($e->getCode() ?: 400);
+            $app->render('reservation/Animaux', [
+                'animaux' => $controller->mesAnimaux(),
+                'csrf' => CsrfToken::value(),
+                'erreur' => $e->getMessage(),
+            ]);
+        }
+    })->addMiddleware(UtilisateurMiddleware::class);
+
     $router->post('/reservations/@id/confirmer', function($id) use ($app) {
         try {
             CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);

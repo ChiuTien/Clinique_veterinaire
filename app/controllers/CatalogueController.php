@@ -28,6 +28,7 @@ class CatalogueController
             'singular' => $this->resources[$type]['singular'],
             'records' => $records,
             'item' => $item,
+            'recordId' => $id === null ? null : (int) $id,
             'proprietaires' => $type === 'animaux' ? (new ProprietaireModel())->getAll() : [],
         ];
     }

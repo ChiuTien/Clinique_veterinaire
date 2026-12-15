@@ -2,7 +2,7 @@
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $item = $item ?? [];
 $isEdit = $item !== [];
-$idKeys = ['animaux' => 'animal_id', 'proprietaires' => 'proprietaire_id', 'veterinaires' => 'id'];
+$recordId = (int) ($recordId ?? 0);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -19,7 +19,7 @@ $idKeys = ['animaux' => 'animal_id', 'proprietaires' => 'proprietaire_id', 'vete
     <header class="page-header"><h1><?= $isEdit ? 'Modifier' : 'Ajouter' ?> — <?= $escape($singular) ?></h1></header>
     <?php if (!empty($erreur)): ?><p class="alert-clinic-error" role="alert"><?= $escape($erreur) ?></p><?php endif; ?>
     <section class="clinic-card p-4">
-        <form method="post" action="<?= $isEdit ? '/' . $escape($type) . '/' . (int) $item[$idKeys[$type]] : '/' . $escape($type) ?>">
+        <form method="post" action="<?= $isEdit ? '/' . $escape($type) . '/' . $recordId : '/' . $escape($type) ?>">
             <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
             <?php if ($type === 'animaux'): ?>
                 <div class="mb-3">
