@@ -18,18 +18,18 @@ Le TP prend les commandes comme exemple. Pour ce projet de clinique vétérinair
 
 ### Pas encore fait
 
-- [ ] Aucune route `/api/v1` ou `/api/v2`, aucun contrôleur/presentateur API.
-- [ ] Aucune réponse d'erreur JSON commune ni gestionnaire JSON des 404 API.
-- [ ] Aucune opération REST JSON `POST`, `PUT` ou `DELETE`.
-- [ ] Aucun script de non-régression `tests/v1.sh` ou de validation `tests/v2.sh`.
-- [ ] Aucune documentation API, dépréciation de v1 ou preuve `curl` enregistrée.
-- [ ] La validation est actuellement dans le contrôleur web. Elle doit être réutilisable par l'API sans dupliquer les règles.
+- [ ] Aucune route `/api/v1` ou `/api/v2`, aucun contrôleur/presentateur API. [Vanella]
+- [ ] Aucune réponse d'erreur JSON commune ni gestionnaire JSON des 404 API. [Mandresy]
+- [ ] Aucune opération REST JSON `POST`, `PUT` ou `DELETE`. [Vanella]
+- [ ] Aucun script de non-régression `tests/v1.sh` ou de validation `tests/v2.sh`. [Mandresy]
+- [ ] Aucune documentation API, dépréciation de v1 ou preuve `curl` enregistrée. [Mandresy]
+- [ ] La validation est actuellement dans le contrôleur web. Elle doit être réutilisable par l'API sans dupliquer les règles. [Vanella]
 
 ## Ordre de travail
 
 Les tâches sont ordonnées pour préserver les pages HTML existantes et établir une référence v1 avant de créer la v2.
 
-### 0 — Préparer et vérifier la référence
+### 0 — Préparer et vérifier la référence [Mandresy]
 
 - [ ] Vérifier `git status`, la branche courante et les tags existants. Créer la branche `etape-1-webservice` depuis l'état actuel seulement si elle n'existe pas.
 - [ ] Vérifier si le tag `v0` existe ; le poser sur le commit de départ seulement s'il n'existe pas déjà.
@@ -41,30 +41,30 @@ Les tâches sont ordonnées pour préserver les pages HTML existantes et établi
 ### 1 — Préparer la couche API et partager la validation
 
 - [ ] Conserver le modèle métier des consultations existant ; ne pas créer un modèle « commande » parallèle.
-- [ ] Rendre la validation des consultations accessible aux contrôleurs web et API sans dupliquer les règles. Garder les erreurs et codes 400/404 attendus par le formulaire web.
-- [ ] Créer `app/api/Reponse.php` pour produire les réponses JSON de succès et d'erreur.
-- [ ] Créer `app/api/routes.php` et le charger depuis `app/config/routes.php` (ou le point de chargement des routes approprié).
-- [ ] Organiser les contrôleurs et présentateurs dans `app/api/v1/` et `app/api/v2/`.
-- [ ] Appliquer les droits existants aux routes API : une API ne doit pas rendre publiques les consultations protégées par les middlewares web.
-- [ ] Rejouer les pages HTML de consultation pour vérifier que l'extraction de validation n'a rien cassé.
+- [ ] Rendre la validation des consultations accessible aux contrôleurs web et API sans dupliquer les règles. Garder les erreurs et codes 400/404 attendus par le formulaire web. [Vanella]
+- [ ] Créer `app/api/Reponse.php` pour produire les réponses JSON de succès et d'erreur. [Vanella]
+- [ ] Créer `app/api/routes.php` et le charger depuis `app/config/routes.php` (ou le point de chargement des routes approprié).[Mandresy]
+- [ ] Organiser les contrôleurs et présentateurs dans `app/api/v1/` et `app/api/v2/`. [Mandresy]
+- [ ] Appliquer les droits existants aux routes API : une API ne doit pas rendre publiques les consultations protégées par les middlewares web. [Mandresy]
+- [ ] Rejouer les pages HTML de consultation pour vérifier que l'extraction de validation n'a rien cassé. [Vanella]
 
 **Validation de l'étape :** même modèle et mêmes règles métier pour le web et l'API, sans changement visible des pages web.
 
-### 2 — Implémenter les lectures et erreurs de l'API v1
+### 2 — Implémenter les lectures et erreurs de l'API v1 [Vanella]
 
-- [ ] Ajouter `GET /api/v1/consultations` et `GET /api/v1/consultations/{id}` dans `app/api/v1/`.
+- [ ] Ajouter `GET /api/v1/consultations` et `GET /api/v1/consultations/{id}` dans `app/api/v1/`. 
 - [ ] Retourner du JSON valide et `200` pour les consultations existantes ; vérifier le comportement avec une liste vide.
-- [ ] Retourner `404` avec un corps JSON cohérent pour un identifiant absent.
+- [ ] Retourner `404` avec un corps JSON cohérent pour un identifiant absent. 
 - [ ] Faire répondre les URL inconnues sous `/api` en JSON `404`, sans changer les pages d'erreur HTML hors API.
-- [ ] Vérifier qu'un verbe non autorisé ne produit pas une réponse HTML trompeuse ; retourner `405` si la configuration FlightPHP le permet.
+- [ ] Vérifier qu'un verbe non autorisé ne produit pas une réponse HTML trompeuse ; retourner `405` si la configuration FlightPHP le permet. 
 - [ ] Vérifier les en-têtes `Content-Type`, les droits d'accès, et les cas `curl` dans le suivi.
 
 **Validation de l'étape :** les deux lectures v1 fonctionnent, les ressources absentes et routes inconnues sont traitées en JSON.
 
-### 3 — Ajouter les écritures REST et la validation v1
+### 3 — Ajouter les écritures REST et la validation v1 
 
-- [ ] Ajouter `POST /api/v1/consultations` avec lecture du corps JSON et réponse `201` avec en-tête `Location`.
-- [ ] Ajouter `PUT /api/v1/consultations/{id}` ; vérifier l'existence avant la modification et répondre `404` si absente.
+- [ ] Ajouter `POST /api/v1/consultations` avec lecture du corps JSON et réponse `201` avec en-tête `Location`.[Mandresy] 
+- [ ] Ajouter `PUT /api/v1/consultations/{id}` ; vérifier l'existence avant la modification et répondre `404` si absente. []
 - [ ] Ajouter `DELETE /api/v1/consultations/{id}` ; répondre `204` sans corps ou `404` si absente.
 - [ ] Rejeter les corps JSON illisibles ou de forme incorrecte par une réponse JSON `400`.
 - [ ] Réutiliser la validation serveur commune (date, vétérinaire, animal, motif) et renvoyer les erreurs métier en JSON `400`/`404`.
