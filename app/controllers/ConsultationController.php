@@ -76,7 +76,7 @@ class ConsultationController
         }
     }
 
-    private function validerDonnees($date, $veterinaireId, $animalId, $motif): array
+    public function validerDonnees($date, $veterinaireId, $animalId, $motif): array
     {
         if (!is_string($date)) {
             throw new InvalidArgumentException('Date de consultation invalide', 400);
@@ -117,7 +117,7 @@ class ConsultationController
         ];
     }
 
-    private function validerIdentifiant($id, string $type): int
+    public function validerIdentifiant($id, string $type): int
     {
         $id = filter_var($id, FILTER_VALIDATE_INT);
 
