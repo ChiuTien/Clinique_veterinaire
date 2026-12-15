@@ -169,6 +169,12 @@ class WorkflowModel
         string $motif,
         bool $staff
     ): void {
+        $stmt = $this->db->prepare('SELECT 1 FROM veterinaire WHERE id = :id');
+        $stmt->execute(['id' => $veterinaireId]);
+        if ($stmt->fetchColumn() === false) {
+            throw new WorkflowException('Vétérinaire introuvable.', 404);
+        }
+
         $sql = 'SELECT a.animal_id FROM animal a
                 JOIN proprietaire p ON p.proprietaire_id = a.proprietaire_id
                 WHERE a.animal_id = :animal_id';
@@ -324,6 +330,12 @@ class WorkflowModel
 
     public function addTreatment(int $consultationId, string $description, int $priceCents): void
     {
+        $stmt = $this->db->prepare('SELECT 1 FROM consultation WHERE consultation_id = :id');
+        $stmt->execute(['id' => $consultationId]);
+        if ($stmt->fetchColumn() === false) {
+            throw new WorkflowException('Consultation introuvable.', 404);
+        }
+
         $stmt = $this->db->prepare(
             'SELECT facture_id FROM facture WHERE consultation_id = :id'
         );
@@ -407,7 +419,7 @@ class WorkflowModel
                 JOIN consultation c ON c.consultation_id = f.consultation_id
                 JOIN animal a ON a.animal_id = c.animal_id
                 JOIN proprietaire p ON p.proprietaire_id = a.proprietaire_id
-                JOIN reservation r ON r.reservation_id = c.reservation_id';
+                LEFT JOIN reservation r ON r.reservation_id = c.reservation_id';
         if ($utilisateurId !== null) {
             $sql .= ' WHERE r.utilisateur_id = :utilisateur_id';
         }
@@ -428,7 +440,7 @@ class WorkflowModel
                 JOIN animal a ON a.animal_id = c.animal_id
                 JOIN proprietaire p ON p.proprietaire_id = a.proprietaire_id
                 JOIN veterinaire v ON v.id = c.veterinaire_id
-                JOIN reservation r ON r.reservation_id = c.reservation_id
+                LEFT JOIN reservation r ON r.reservation_id = c.reservation_id
                 WHERE f.facture_id = :id';
         if ($utilisateurId !== null) {
             $sql .= ' AND r.utilisateur_id = :utilisateur_id';
@@ -497,8 +509,9 @@ class WorkflowModel
                  WHERE date(consultation_date) BETWEEN :from_date AND :to_date) AS consultations,
                 (SELECT COUNT(*) FROM reservation
                  WHERE statut = 'en_attente') AS reservations_pending,
-                (SELECT COALESCE(SUM(total_centimes), 0) FROM facture
-                 WHERE statut = 'payee' AND date(created_at) BETWEEN :from_date AND :to_date)
+                (SELECT COALESCE(SUM(f.total_centimes), 0)
+                 FROM paiement p JOIN facture f ON f.facture_id = p.facture_id
+                 WHERE date(p.confirme_le) BETWEEN :from_date AND :to_date)
                     AS revenue_centimes,
                 (SELECT COUNT(*) FROM facture
                  WHERE statut = 'en_attente' AND date(created_at) BETWEEN :from_date AND :to_date)
@@ -508,13 +521,13 @@ class WorkflowModel
         $stats = $stmt->fetch(PDO::FETCH_ASSOC);
 
         $stmt = $this->db->prepare(
-            "SELECT strftime('%Y-%m', f.created_at) AS period,
-                    COALESCE(SUM(CASE WHEN f.statut = 'payee' THEN f.total_centimes ELSE 0 END), 0)
-                        AS revenue_centimes,
+            "SELECT strftime('%Y-%m', p.confirme_le) AS period,
+                    COALESCE(SUM(f.total_centimes), 0) AS revenue_centimes,
                     COUNT(f.facture_id) AS invoice_count
-             FROM facture f
-             WHERE date(f.created_at) BETWEEN :from_date AND :to_date
-             GROUP BY strftime('%Y-%m', f.created_at)
+             FROM paiement p
+             JOIN facture f ON f.facture_id = p.facture_id
+             WHERE date(p.confirme_le) BETWEEN :from_date AND :to_date
+             GROUP BY strftime('%Y-%m', p.confirme_le)
              ORDER BY period"
         );
         $stmt->execute(['from_date' => $from, 'to_date' => $to]);

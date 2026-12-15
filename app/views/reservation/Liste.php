@@ -76,14 +76,17 @@ $messages = [
                             <?php endif; ?>
                         </td>
                         <td>
-                            <?php if ($isStaff && $reservation['statut'] === 'en_attente'): ?>
-                                <form method="post" action="/reservations/<?= $id ?>/confirmer" class="d-inline">
+                            <?php if ($isStaff && in_array($reservation['statut'], ['en_attente', 'confirmee'], true)): ?>
+                                <?php if ($reservation['statut'] === 'en_attente'): ?>
+                                    <form method="post" action="/reservations/<?= $id ?>/confirmer" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
+                                        <button class="btn btn-sm btn-outline-clinic" type="submit">Confirmer</button>
+                                    </form>
+                                <?php endif; ?>
+                                <form method="post" action="/reservations/<?= $id ?>/refuser" class="d-inline"
+                                      data-confirm="Annuler cette réservation ?">
                                     <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
-                                    <button class="btn btn-sm btn-outline-clinic" type="submit">Confirmer</button>
-                                </form>
-                                <form method="post" action="/reservations/<?= $id ?>/refuser" class="d-inline">
-                                    <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
-                                    <button class="btn btn-sm btn-danger-clinic" type="submit">Refuser</button>
+                                    <button class="btn btn-sm btn-danger-clinic" type="submit">Annuler</button>
                                 </form>
                             <?php elseif (!$isStaff && $reservation['statut'] === 'en_attente'): ?>
                                 <form method="post" action="/reservations/<?= $id ?>/annuler">

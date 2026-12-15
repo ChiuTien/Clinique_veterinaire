@@ -178,16 +178,25 @@ $router->group('', function(Router $router) use ($app) {
     $router->post('/utilisateurs/@id/role', function($id) use ($app) {
         try {
             CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
+            $currentUser = (new AuthController())->utilisateurConnecte();
             (new UtilisateurAdminController())->changerRole(
                 $id,
-                Flight::request()->data['role_id'] ?? null
+                Flight::request()->data['role_id'] ?? null,
+                (int) $currentUser['id']
             );
             $app->redirect('/utilisateurs?succes=role');
         } catch (InvalidArgumentException | RuntimeException $e) {
-            Flight::response()->status($e->getCode() ?: 400);
+            $databaseError = $e instanceof \PDOException;
+            if ($databaseError) {
+                error_log($e->getMessage());
+            }
+            Flight::response()->status($databaseError ? 500 : ($e->getCode() ?: 400));
             $app->render('Gestionnaire', array_merge(
                 (new UtilisateurAdminController())->liste(),
-                ['csrf' => CsrfToken::value(), 'erreur' => $e->getMessage()]
+                [
+                    'csrf' => CsrfToken::value(),
+                    'erreur' => $databaseError ? 'Impossible de modifier le compte.' : $e->getMessage(),
+                ]
             ));
         }
     })->addMiddleware(AdministrateurMiddleware::class);
@@ -199,10 +208,17 @@ $router->group('', function(Router $router) use ($app) {
             (new UtilisateurAdminController())->supprimer($id, (int) $currentUser['id']);
             $app->redirect('/utilisateurs?succes=suppression');
         } catch (InvalidArgumentException | RuntimeException $e) {
-            Flight::response()->status($e->getCode() ?: 400);
+            $databaseError = $e instanceof \PDOException;
+            if ($databaseError) {
+                error_log($e->getMessage());
+            }
+            Flight::response()->status($databaseError ? 500 : ($e->getCode() ?: 400));
             $app->render('Gestionnaire', array_merge(
                 (new UtilisateurAdminController())->liste(),
-                ['csrf' => CsrfToken::value(), 'erreur' => $e->getMessage()]
+                [
+                    'csrf' => CsrfToken::value(),
+                    'erreur' => $databaseError ? 'Impossible de supprimer le compte.' : $e->getMessage(),
+                ]
             ));
         }
     })->addMiddleware(AdministrateurMiddleware::class);

@@ -101,3 +101,7 @@ CREATE TABLE IF NOT EXISTS paiement (
     confirme_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX IF NOT EXISTS idx_reservation_date ON reservation(reservation_date);
+CREATE INDEX IF NOT EXISTS idx_reservation_status ON reservation(statut);
+CREATE INDEX IF NOT EXISTS idx_facture_status ON facture(statut);
+

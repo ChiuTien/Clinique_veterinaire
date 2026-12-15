@@ -6,7 +6,6 @@ use app\models\animal\AnimalModel;
 use app\models\proprietaire\ProprietaireModel;
 use app\models\veterinaire\VeterinaireModel;
 use InvalidArgumentException;
-use RuntimeException;
 
 class CatalogueController
 {
