@@ -33,8 +33,9 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ### Partie 2 — `GET /api/v1/commandes`
 
-```
-(commande + réponse)
+```bash
+chiu@chiu-gl552vw:~$ curl -i "http://localhost:8000/consultations"
+HTTP/1.1 303 See Other
 ```
 
 ### Partie 3 — 404 JSON

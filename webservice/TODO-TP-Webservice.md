@@ -31,9 +31,9 @@ Les tâches sont ordonnées pour préserver les pages HTML existantes et établi
 
 ### 0 — Préparer et vérifier la référence [Mandresy]
 
-- [ ] Vérifier `git status`, la branche courante et les tags existants. Créer la branche `etape-1-webservice` depuis l'état actuel seulement si elle n'existe pas.
-- [ ] Vérifier si le tag `v0` existe ; le poser sur le commit de départ seulement s'il n'existe pas déjà.
-- [ ] Démarrer l'application avec `composer start`, puis vérifier `GET /consultations` et `GET /consultations/1` avec `curl -i`.
+- [x] Vérifier `git status`, la branche courante et les tags existants. Créer la branche `etape-1-webservice` depuis l'état actuel seulement si elle n'existe pas.
+- [x] Vérifier si le tag `v0` existe ; le poser sur le commit de départ seulement s'il n'existe pas déjà.
+- [x] Démarrer l'application avec `composer start`, puis vérifier `GET /consultations` et `GET /consultations/1` avec `curl -i`.
 - [ ] Noter dans [`Suivi-TP-Webservice.md`](./Suivi-TP-Webservice.md) les codes HTTP obtenus et toute erreur de démarrage.
 
 **Validation de l'étape :** les pages existantes fonctionnent avant les changements API et le point de retour Git est identifié.
