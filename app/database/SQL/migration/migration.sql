@@ -1,4 +1,4 @@
--- Migration unique pour une base déjà créée avec le schéma historique.
+-- Migration initiale pour une base déjà créée avec le schéma historique.
 PRAGMA foreign_keys = ON;
 
 INSERT OR IGNORE INTO roles (role_id, libelle) VALUES
@@ -12,7 +12,7 @@ WHERE utilisateur_role IS NULL;
 
 CREATE TABLE IF NOT EXISTS reservation (
     reservation_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(utilisateur_id),
+    utilisateur_id INTEGER REFERENCES utilisateur(utilisateur_id),
     animal_id INTEGER NOT NULL REFERENCES animal(animal_id),
     veterinaire_id INTEGER NOT NULL REFERENCES veterinaire(id),
     reservation_date TEXT NOT NULL,

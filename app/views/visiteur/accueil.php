@@ -175,7 +175,7 @@
                             Notre équipe de vétérinaires passionnés est à votre écoute pour des soins
                             personnalisés, chaleureux et professionnels.
                         </p>
-                        <a class="btn btn-clinic btn-lg" href="#contact">
+                        <a class="btn btn-clinic btn-lg" href="/reservations/create">
                             <i class="bi bi-calendar2-heart me-2" aria-hidden="true"></i>Prendre rendez-vous
                         </a>
                     </div>

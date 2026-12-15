@@ -1,5 +1,6 @@
 <?php
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$isAdmin = Flight::app()->get('currentUserRole') === 'Administrateur';
 $messages = [
     'role' => 'Le rôle a été mis à jour.',
     'suppression' => 'Le compte a été supprimé.',
@@ -31,23 +32,29 @@ $messages = [
                         <td><?= $escape($utilisateur['email']) ?></td>
                         <td><?= $escape($utilisateur['role_libelle'] ?? 'Non défini') ?></td>
                         <td>
-                            <form method="post" action="/utilisateurs/<?= (int) $utilisateur['id'] ?>/role" class="d-flex gap-2">
-                                <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
-                                <label class="visually-hidden" for="role-<?= (int) $utilisateur['id'] ?>">Rôle</label>
-                                <select class="form-select form-select-sm" id="role-<?= (int) $utilisateur['id'] ?>" name="role_id">
-                                    <?php foreach ($roles as $role): ?>
-                                        <option value="<?= (int) $role['id'] ?>" <?= (int) $utilisateur['role'] === (int) $role['id'] ? 'selected' : '' ?>>
-                                            <?= $escape($role['libelle']) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <button class="btn btn-sm btn-outline-clinic" type="submit">Modifier</button>
-                            </form>
-                            <form method="post" action="/utilisateurs/<?= (int) $utilisateur['id'] ?>/supprimer"
-                                  data-confirm="Supprimer ce compte ?" class="mt-2">
-                                <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
-                                <button class="btn btn-sm btn-danger-clinic" type="submit">Supprimer le compte</button>
-                            </form>
+                            <?php if ($isAdmin): ?>
+                                <form method="post" action="/utilisateurs/<?= (int) $utilisateur['id'] ?>/role" class="d-flex gap-2">
+                                    <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
+                                    <label class="visually-hidden" for="role-<?= (int) $utilisateur['id'] ?>">Rôle</label>
+                                    <select class="form-select form-select-sm" id="role-<?= (int) $utilisateur['id'] ?>" name="role_id">
+                                        <?php foreach ($roles as $role): ?>
+                                            <option value="<?= (int) $role['id'] ?>" <?= (int) $utilisateur['role'] === (int) $role['id'] ? 'selected' : '' ?>>
+                                                <?= $escape($role['libelle']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-clinic" type="submit">Modifier</button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($isAdmin || (int) $utilisateur['role'] === 3): ?>
+                                <form method="post" action="/utilisateurs/<?= (int) $utilisateur['id'] ?>/supprimer"
+                                      data-confirm="Supprimer ce compte ?" class="mt-2">
+                                    <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
+                                    <button class="btn btn-sm btn-danger-clinic" type="submit">Supprimer le compte</button>
+                                </form>
+                            <?php elseif (!$isAdmin): ?>
+                                <span class="text-muted-clinic small">Suppression réservée à l'administrateur</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

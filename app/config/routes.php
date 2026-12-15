@@ -13,6 +13,7 @@ use app\middlewares\ConsultationMiddleware;
 use app\middlewares\GestionnaireMiddleware;
 use app\middlewares\UtilisateurMiddleware;
 use app\middlewares\CliniqueMiddleware;
+use app\middlewares\ReservationAccessMiddleware;
 use app\utils\CsrfToken;
 
 use flight\Engine;
@@ -173,7 +174,7 @@ $router->group('', function(Router $router) use ($app) {
             'csrf' => CsrfToken::value(),
             'succes' => $_GET['succes'] ?? '',
         ]));
-    })->addMiddleware(AdministrateurMiddleware::class);
+    })->addMiddleware(GestionnaireMiddleware::class);
 
     $router->post('/utilisateurs/@id/role', function($id) use ($app) {
         try {
@@ -205,7 +206,8 @@ $router->group('', function(Router $router) use ($app) {
         try {
             CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
             $currentUser = (new AuthController())->utilisateurConnecte();
-            (new UtilisateurAdminController())->supprimer($id, (int) $currentUser['id']);
+            $isAdmin = Flight::app()->get('currentUserRole') === 'Administrateur';
+            (new UtilisateurAdminController())->supprimer($id, (int) $currentUser['id'], $isAdmin);
             $app->redirect('/utilisateurs?succes=suppression');
         } catch (InvalidArgumentException | RuntimeException $e) {
             $databaseError = $e instanceof \PDOException;
@@ -221,7 +223,7 @@ $router->group('', function(Router $router) use ($app) {
                 ]
             ));
         }
-    })->addMiddleware(AdministrateurMiddleware::class);
+    })->addMiddleware(GestionnaireMiddleware::class);
 
     // Liste des consultations
     $router->get('/consultations', function() use ($app) {
@@ -406,28 +408,59 @@ $router->group('', function(Router $router) use ($app) {
             $controller->optionsReservation(),
             ['csrf' => CsrfToken::value()]
         ));
-    })->addMiddleware(UtilisateurMiddleware::class);
+    })->addMiddleware(ReservationAccessMiddleware::class);
 
     $router->post('/reservations', function() use ($app) {
         $controller = new WorkflowController();
+        $data = Flight::request()->data;
+        $reservationForm = [];
+        foreach ([
+            'animal_id',
+            'veterinaire_id',
+            'date',
+            'motif',
+            'proprietaire_nom',
+            'proprietaire_telephone',
+            'animal_nom',
+            'animal_categorie',
+        ] as $field) {
+            $reservationForm[$field] = is_string($data[$field] ?? null)
+                ? $data[$field]
+                : '';
+        }
         try {
-            CsrfToken::validate(Flight::request()->data['_csrf'] ?? null);
-            $data = Flight::request()->data;
+            CsrfToken::validate($data['_csrf'] ?? null);
             $controller->ajouterReservation(
                 $data['animal_id'] ?? null,
                 $data['veterinaire_id'] ?? null,
                 $data['date'] ?? null,
-                $data['motif'] ?? null
+                $data['motif'] ?? null,
+                $data['proprietaire_nom'] ?? null,
+                $data['proprietaire_telephone'] ?? null,
+                $data['animal_nom'] ?? null,
+                $data['animal_categorie'] ?? null
             );
-            $app->redirect('/reservations?succes=reservation');
+            $app->redirect(
+                $controller->estInvite()
+                    ? '/reservations/confirmation'
+                    : '/reservations?succes=reservation'
+            );
         } catch (InvalidArgumentException | WorkflowException $e) {
             Flight::response()->status($e->getCode() ?: 400);
             $app->render('reservation/Form', array_merge(
                 $controller->optionsReservation(),
-                ['csrf' => CsrfToken::value(), 'erreur' => $e->getMessage()]
+                [
+                    'csrf' => CsrfToken::value(),
+                    'erreur' => $e->getMessage(),
+                    'reservation' => $reservationForm,
+                ]
             ));
         }
-    })->addMiddleware(UtilisateurMiddleware::class);
+    })->addMiddleware(ReservationAccessMiddleware::class);
+
+    $router->get('/reservations/confirmation', function() use ($app) {
+        $app->render('reservation/Confirmation');
+    });
 
     $router->get('/mes-animaux', function() use ($app) {
         $controller = new WorkflowController();

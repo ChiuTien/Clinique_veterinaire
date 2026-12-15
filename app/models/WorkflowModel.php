@@ -169,11 +169,7 @@ class WorkflowModel
         string $motif,
         bool $staff
     ): void {
-        $stmt = $this->db->prepare('SELECT 1 FROM veterinaire WHERE id = :id');
-        $stmt->execute(['id' => $veterinaireId]);
-        if ($stmt->fetchColumn() === false) {
-            throw new WorkflowException('Vétérinaire introuvable.', 404);
-        }
+        $this->verifierDisponibiliteReservation($veterinaireId, $date);
 
         $sql = 'SELECT a.animal_id FROM animal a
                 JOIN proprietaire p ON p.proprietaire_id = a.proprietaire_id
@@ -192,17 +188,6 @@ class WorkflowModel
         }
 
         $stmt = $this->db->prepare(
-            "SELECT COUNT(*) FROM reservation
-             WHERE veterinaire_id = :veterinaire_id
-               AND reservation_date = :date
-               AND statut != 'annulee'"
-        );
-        $stmt->execute(['veterinaire_id' => $veterinaireId, 'date' => $date]);
-        if ((int) $stmt->fetchColumn() > 0) {
-            throw new WorkflowException('Ce vétérinaire a déjà une réservation à cette heure.', 409);
-        }
-
-        $stmt = $this->db->prepare(
             "INSERT INTO reservation
                 (utilisateur_id, animal_id, veterinaire_id, reservation_date, motif)
              VALUES (:utilisateur_id, :animal_id, :veterinaire_id, :date, :motif)"
@@ -214,6 +199,80 @@ class WorkflowModel
             'date' => $date,
             'motif' => $motif,
         ]);
+    }
+
+    public function createGuestReservation(
+        string $proprietaireNom,
+        string $proprietaireTelephone,
+        string $animalNom,
+        string $animalCategorie,
+        int $veterinaireId,
+        string $date,
+        string $motif
+    ): void {
+        $this->db->beginTransaction();
+        try {
+            $this->verifierDisponibiliteReservation($veterinaireId, $date);
+
+            $stmt = $this->db->prepare(
+                'INSERT INTO proprietaire (proprietaire_nom, proprietaire_telephone)
+                 VALUES (:nom, :telephone)'
+            );
+            $stmt->execute([
+                'nom' => $proprietaireNom,
+                'telephone' => $proprietaireTelephone,
+            ]);
+            $proprietaireId = (int) $this->db->lastInsertId();
+
+            $stmt = $this->db->prepare(
+                'INSERT INTO animal (animal_nom, animal_categorie, proprietaire_id)
+                 VALUES (:nom, :categorie, :proprietaire_id)'
+            );
+            $stmt->execute([
+                'nom' => $animalNom,
+                'categorie' => $animalCategorie,
+                'proprietaire_id' => $proprietaireId,
+            ]);
+            $animalId = (int) $this->db->lastInsertId();
+
+            $stmt = $this->db->prepare(
+                'INSERT INTO reservation
+                    (utilisateur_id, animal_id, veterinaire_id, reservation_date, motif)
+                 VALUES (NULL, :animal_id, :veterinaire_id, :date, :motif)'
+            );
+            $stmt->execute([
+                'animal_id' => $animalId,
+                'veterinaire_id' => $veterinaireId,
+                'date' => $date,
+                'motif' => $motif,
+            ]);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    private function verifierDisponibiliteReservation(int $veterinaireId, string $date): void
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM veterinaire WHERE id = :id');
+        $stmt->execute(['id' => $veterinaireId]);
+        if ($stmt->fetchColumn() === false) {
+            throw new WorkflowException('Vétérinaire introuvable.', 404);
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM reservation
+             WHERE veterinaire_id = :veterinaire_id
+               AND reservation_date = :date
+               AND statut != 'annulee'"
+        );
+        $stmt->execute(['veterinaire_id' => $veterinaireId, 'date' => $date]);
+        if ((int) $stmt->fetchColumn() > 0) {
+            throw new WorkflowException('Ce vétérinaire a déjà une réservation à cette heure.', 409);
+        }
     }
 
     public function updateReservationStatus(int $id, string $status): void

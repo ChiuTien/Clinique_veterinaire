@@ -24,6 +24,8 @@ sqlite3 app/database/base.db < app/database/SQL/donnee/donnee.sql
 
 Pour mettre à niveau une base plus ancienne, sauvegarder d'abord le fichier SQLite, puis exécuter
 une seule fois `sqlite3 app/database/base.db < app/database/SQL/migration/migration.sql`.
+Pour autoriser les demandes de rendez-vous sans compte sur une base déjà migrée, exécuter ensuite
+une seule fois `sqlite3 app/database/base.db < app/database/SQL/migration/migration_reservation_visiteur.sql`.
 
 ### Premier compte administrateur
 
@@ -41,7 +43,8 @@ sessions existantes sont conservées.
 
 ## Parcours métier
 
-1. Un utilisateur ajoute son animal dans « Mes animaux » et demande un rendez-vous.
+1. Un utilisateur peut choisir un animal de son dossier pour demander un rendez-vous. Un visiteur
+   sans compte peut aussi réserver en indiquant ses coordonnées et celles de son animal.
 2. Un administrateur ou gestionnaire confirme ou refuse la réservation.
 3. Après confirmation, le personnel enregistre le diagnostic et les recommandations.
 4. Le personnel ajoute les actes et tarifs, puis génère la facture.
@@ -55,6 +58,7 @@ utilisent un jeton CSRF et les changements de données sont protégés par rôle
 
 ## Rôles
 
-- **Administrateur** : tableau de bord, utilisateurs et toutes les fonctions du personnel.
-- **Gestionnaire** : réservations, consultations, facturation et catalogues de la clinique.
+- **Administrateur** : accès à toutes les routes, tableau de bord, gestion des comptes et des rôles.
+- **Gestionnaire** : réservations, consultations, facturation, catalogues et gestion/suppression des comptes utilisateur. La modification des rôles reste réservée à l'administrateur.
 - **Utilisateur** : ses animaux, réservations et factures personnelles.
+- **Visiteur** : peut envoyer une demande de rendez-vous sans compte ; il ne peut pas consulter les réservations.
