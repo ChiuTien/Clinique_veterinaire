@@ -59,7 +59,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                                 </div>
                             </form>
                             <form id="delete-<?= (int) $animal['animal_id'] ?>" method="post" action="/mes-animaux/<?= (int) $animal['animal_id'] ?>/delete"
-                                  onsubmit="return confirm('Supprimer cet animal ?');">
+                                  data-confirm="Supprimer cet animal ?">
                                 <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
                             </form>
                         </td>

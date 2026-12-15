@@ -26,7 +26,7 @@ class UtilisateurAdminController
         ];
     }
 
-    public function changerRole($id, $roleId): void
+    public function changerRole($id, $roleId, int $currentUserId): void
     {
         $id = $this->identifiant($id);
         $roleId = $this->identifiant($roleId);
@@ -36,6 +36,9 @@ class UtilisateurAdminController
         }
         if ($this->roles->getById($roleId) === null) {
             throw new InvalidArgumentException('Rôle invalide.', 400);
+        }
+        if ($id === $currentUserId && $roleId !== 1) {
+            throw new RuntimeException('Vous ne pouvez pas retirer votre propre rôle administrateur.', 409);
         }
         if ((int) $user['role'] === 1 && $roleId !== 1 && $this->utilisateurs->countAdministrateurs() <= 1) {
             throw new RuntimeException('Le dernier administrateur ne peut pas être rétrogradé.', 409);

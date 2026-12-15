@@ -44,7 +44,7 @@ $messages = [
                                 <button class="btn btn-sm btn-outline-clinic" type="submit">Modifier</button>
                             </form>
                             <form method="post" action="/utilisateurs/<?= (int) $utilisateur['id'] ?>/supprimer"
-                                  onsubmit="return confirm('Supprimer ce compte ?');" class="mt-2">
+                                  data-confirm="Supprimer ce compte ?" class="mt-2">
                                 <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
                                 <button class="btn btn-sm btn-danger-clinic" type="submit">Supprimer le compte</button>
                             </form>

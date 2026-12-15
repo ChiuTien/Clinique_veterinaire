@@ -51,7 +51,7 @@ $idKeys = ['animaux' => 'animal_id', 'proprietaires' => 'proprietaire_id', 'vete
                         <td>
                             <a class="btn btn-sm btn-outline-clinic" href="/<?= $escape($type) ?>/<?= $id ?>/edit">Modifier</a>
                             <form method="post" action="/<?= $escape($type) ?>/<?= $id ?>/delete" class="d-inline"
-                                  onsubmit="return confirm('Supprimer cet élément ?');">
+                                  data-confirm="Supprimer cet élément ?">
                                 <input type="hidden" name="_csrf" value="<?= $escape($csrf) ?>">
                                 <button class="btn btn-sm btn-danger-clinic" type="submit">Supprimer</button>
                             </form>

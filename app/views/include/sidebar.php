@@ -63,3 +63,4 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
         <button type="submit">Déconnexion</button>
     </form>
 </aside>
+<script src="/assets/js/confirm.js" nonce="<?= htmlspecialchars((string) Flight::app()->get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
