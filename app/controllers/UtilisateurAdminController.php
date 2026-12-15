@@ -48,7 +48,7 @@ class UtilisateurAdminController
         }
     }
 
-    public function supprimer($id, int $currentUserId): void
+    public function supprimer($id, int $currentUserId, bool $isAdmin): void
     {
         $id = $this->identifiant($id);
         if ($id === $currentUserId) {
@@ -57,6 +57,9 @@ class UtilisateurAdminController
         $user = $this->utilisateurs->getById($id);
         if ($user === null) {
             throw new InvalidArgumentException('Utilisateur introuvable.', 404);
+        }
+        if (!$isAdmin && (int) $user['role'] !== 3) {
+            throw new RuntimeException('Un gestionnaire ne peut supprimer que les comptes utilisateur.', 403);
         }
         if ((int) $user['role'] === 1 && $this->utilisateurs->countAdministrateurs() <= 1) {
             throw new RuntimeException('Le dernier administrateur ne peut pas être supprimé.', 409);

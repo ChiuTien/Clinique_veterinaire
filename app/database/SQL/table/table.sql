@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS veterinaire (
 
 CREATE TABLE IF NOT EXISTS reservation (
     reservation_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(utilisateur_id),
+    utilisateur_id INTEGER REFERENCES utilisateur(utilisateur_id),
     animal_id INTEGER NOT NULL REFERENCES animal(animal_id),
     veterinaire_id INTEGER NOT NULL REFERENCES veterinaire(id),
     reservation_date TEXT NOT NULL,

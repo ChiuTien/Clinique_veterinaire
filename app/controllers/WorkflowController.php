@@ -61,14 +61,16 @@ class WorkflowController
 
     public function optionsReservation(): array
     {
-        $user = $this->utilisateur();
-        $userId = (int) $user['id'];
+        $user = (new AuthService())->getUtilisateurConnecte();
         $personnel = $this->estPersonnel();
 
         return [
-            'animaux' => $this->model->getAnimals($personnel ? null : $userId),
+            'animaux' => $user === null
+                ? []
+                : $this->model->getAnimals($personnel ? null : (int) $user['id']),
             'veterinaires' => $this->model->getVeterinaires(),
             'personnel' => $personnel,
+            'isGuest' => $user === null,
         ];
     }
 
@@ -97,9 +99,16 @@ class WorkflowController
         );
     }
 
-    public function ajouterReservation($animalId, $veterinaireId, $date, $motif): void
-    {
-        $animalId = $this->identifiant($animalId, 'animal');
+    public function ajouterReservation(
+        $animalId,
+        $veterinaireId,
+        $date,
+        $motif,
+        $proprietaireNom = null,
+        $proprietaireTelephone = null,
+        $animalNom = null,
+        $animalCategorie = null
+    ): void {
         $veterinaireId = $this->identifiant($veterinaireId, 'vétérinaire');
         if (!is_string($date)) {
             throw new InvalidArgumentException('Date de réservation invalide.', 400);
@@ -117,7 +126,21 @@ class WorkflowController
         }
 
         $motif = $this->texte($motif, 'Motif', 1000);
-        $user = $this->utilisateur();
+        $user = (new AuthService())->getUtilisateurConnecte();
+        if ($user === null) {
+            $this->model->createGuestReservation(
+                $this->texte($proprietaireNom, 'Nom du propriétaire', 100),
+                $this->texte($proprietaireTelephone, 'Téléphone', 30),
+                $this->texte($animalNom, 'Nom de l’animal', 100),
+                $this->texte($animalCategorie, 'Catégorie de l’animal', 60),
+                $veterinaireId,
+                $parsed->format('Y-m-d H:i:s'),
+                $motif
+            );
+            return;
+        }
+
+        $animalId = $this->identifiant($animalId, 'animal');
         $this->model->createReservation(
             (int) $user['id'],
             $animalId,
@@ -126,6 +149,11 @@ class WorkflowController
             $motif,
             $this->estPersonnel()
         );
+    }
+
+    public function estInvite(): bool
+    {
+        return (new AuthService())->getUtilisateurConnecte() === null;
     }
 
     public function confirmerReservation($id, string $status): void
