@@ -16,11 +16,6 @@ abstract class RoleMiddleware {
         return [$this->roleAutorise];
     }
 
-    protected function visiteursAutorises(): bool
-    {
-        return false;
-    }
-
     public function before(array $params): void {
 
         // Vérifier si l'utilisateur est connecté
@@ -28,11 +23,6 @@ abstract class RoleMiddleware {
         $utilisateur = $authService->getUtilisateurConnecte();
 
         if ($utilisateur === null) {
-            if ($this->visiteursAutorises()) {
-                Flight::app()->set('currentUserRole', null);
-                return;
-            }
-
             Flight::redirect('/');
             exit();
         }

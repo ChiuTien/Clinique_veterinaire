@@ -305,7 +305,6 @@ $router->group('', function(Router $router) use ($app) {
 
     })->addMiddleware(ConsultationMiddleware::class);
 
-
     // Formulaire de modification
     $router->get('/consultations/@id/edit', function($id) use ($app) {
 
