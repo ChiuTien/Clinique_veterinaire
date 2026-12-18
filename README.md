@@ -53,31 +53,6 @@ sessions existantes sont conservées.
 Les formulaires authentifiés utilisent un jeton CSRF et les changements de données sont protégés
 par rôle.
 
-## API v1
-
-Les endpoints JSON utilisent le préfixe `/api/v1`; les routes des pages web restent inchangées.
-Les réponses suivent le format `success`, `message` et `data` en cas de succès, ou `success`,
-`message` et `errors` en cas d'erreur.
-
-Les principaux endpoints sont :
-
-- Authentification : `GET /csrf`, `POST /auth/inscription`, `POST /auth/login`,
-  `GET /auth/me`, `POST /auth/logout` et `POST /auth/reinitialiser-mot-de-passe`.
-- Réservations : `GET /reservations/options`, `GET` et `POST /reservations`, puis
-  `POST /reservations/{id}/confirmer`, `/refuser` ou `/annuler`.
-- Animaux du compte : `GET` et `POST /animaux`, `PUT` et `DELETE /animaux/{id}`.
-- Consultations : `GET /consultations/options`, `GET` et `POST /consultations`,
-  `GET`, `PUT` et `DELETE /consultations/{id}`.
-- Tableau de bord : `GET /dashboard` avec les paramètres optionnels `from` et `to`.
-- Catalogue : opérations CRUD sur `/catalogue/animaux`, `/catalogue/proprietaires` et
-  `/catalogue/veterinaires`.
-- Comptes : `GET /utilisateurs`, `PUT /utilisateurs/{id}/role` et
-  `DELETE /utilisateurs/{id}`.
-
-Les mutations attendent un corps JSON et un jeton CSRF envoyé dans l'en-tête
-`X-CSRF-Token` (récupérable via `GET /api/v1/csrf`). L'authentification conserve le mécanisme de
-session existant; les rôles requis restent appliqués aux endpoints protégés.
-
 ## Rôles
 
 - **Administrateur** : accès à toutes les routes, tableau de bord, gestion des comptes et des rôles.
